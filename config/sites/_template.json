@@ -1,0 +1,17 @@
+{
+  "name": "Example publishing site",
+  "loginUrl": "https://example.com/login",
+  "identifier": { "selector": "input[type=email]", "token": "email" },
+  "twoStepLogin": false,
+  "continueSelector": "",
+  "password": { "selector": "input[type=password]" },
+  "submitSelector": "button[type=submit]",
+  "signedInSelector": "a[href*=logout]",
+  "newPostUrl": "https://example.com/new",
+  "titleSelector": "#title",
+  "bodySelector": "textarea",
+  "publishSelector": "button:has-text(\"Publish\")",
+  "publishedSelector": "text=/published/i",
+  "verified": false,
+  "_notes": "Selectors must work without reading the page after sign-in: Agent Vault blocks snapshots and blacks out screenshots after the first token fill. Use digit-free text in selectors after sign-in. Orient on the page BEFORE signing in (open it in a normal browser and copy selectors)."
+}

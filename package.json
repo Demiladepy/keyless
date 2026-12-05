@@ -1,0 +1,38 @@
+{
+  "name": "keyless",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An agent that does real jobs and pays for what the job needs without holding anything worth stealing.",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@celo/attribution-tags": "^0.7.0",
+    "@x402/core": "^2.33.0",
+    "@x402/evm": "^2.33.0",
+    "@x402/express": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "gateway": "tsx src/gateway/server.ts",
+    "seller": "tsx src/seller/server.ts",
+    "job": "tsx src/agent/research.ts",
+    "doctor": "tsx src/scripts/doctor.ts",
+    "register": "tsx src/scripts/register-8004.ts",
+    "check-tags": "tsx src/scripts/check-tags.ts",
+    "scan": "tsx src/scripts/scan.ts",
+    "usage": "tsx src/scripts/usage.ts",
+    "typecheck": "tsc -p ."
+  }
+}

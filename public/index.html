@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyless · control room</title>
+<style>
+  :root{--bg:#0e1013;--panel:#161a1f;--line:#262c33;--text:#e7eaee;--muted:#8a94a0;--ok:#3ecf8e;--bad:#ff5c5c;--warn:#f5b942;--vault:#7aa2ff;--router:#c792ea;--chain:#3ecf8e;--gw:#f5b942}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+  header .tag{color:var(--muted)}
+  header .spacer{flex:1}
+  #clock{font-variant-numeric:tabular-nums;color:var(--muted)}
+  button{font:inherit;border:1px solid var(--line);background:#1d232a;color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer}
+  button:hover{border-color:#3a434d}
+  button.primary{background:#2457d6;border-color:#2457d6}
+  button.kill{background:#8b1111;border-color:#b31b1b;font-weight:700}
+  button.kill.on{background:var(--bad);color:#000}
+  main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.25fr);gap:16px;padding:16px 20px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px}
+  input[type=text]{width:100%;font:inherit;background:#0f1216;border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:8px}
+  .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .rails{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rail{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .rail .name{font-weight:600}
+  .rail .bal{font-size:22px;font-variant-numeric:tabular-nums;margin:4px 0}
+  .rail .sub{color:var(--muted);font-size:12px;word-break:break-all}
+  ol.steps{margin:0;padding-left:18px} ol.steps li{margin:4px 0}
+  .g{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+  .g:first-child{border-top:0}
+  .g .n{color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+  .held{color:var(--ok)} .breached{color:var(--bad)} .skipped{color:var(--muted)}
+  .by-agent-vault{color:var(--vault)} .by-keyless-router{color:var(--router)} .by-onchain-balance{color:var(--chain)} .by-keyless-gateway{color:var(--gw)} .by-seller{color:var(--muted)}
+  #feed{max-height:calc(100vh - 230px);overflow:auto;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .ev{padding:6px 0;border-top:1px solid #1f252c;display:grid;grid-template-columns:62px 1fr;gap:8px}
+  .ev .t{color:var(--muted)}
+  .ev.pay-ok .title{color:var(--ok)} .ev.pay-refused .title,.ev.browser-refused .title,.ev.error .title{color:var(--bad)}
+  .ev.kill .title{color:var(--bad);font-weight:700} .ev.pay-pending .title{color:var(--warn)}
+  .ev.gauntlet-result .title{font-weight:600}
+  .ev a{color:var(--vault)}
+  .meta{color:var(--muted);margin-top:2px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:8px}
+  details summary{cursor:pointer;color:var(--muted)}
+  pre{white-space:pre-wrap;margin:4px 0 0;color:#b9c2cc}
+</style>
+</head>
+<body>
+<header>
+  <h1>Keyless</h1>
+  <span class="tag">agents that pay for what the job needs, holding nothing worth stealing</span>
+  <span class="spacer"></span>
+  <span id="clock"></span>
+  <button id="kill" class="kill" title="Refuse every payment and browser action">KILL SWITCH</button>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>The job</h2>
+      <input id="topic" type="text" value="How are AI agents paying for things onchain this month?">
+      <div class="row"><button id="run" class="primary">Run research job</button><span id="jobstate" class="tag"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+    <section>
+      <h2>Spending rails</h2>
+      <div class="rails">
+        <div class="rail" id="rail-vault"><div class="name">Agent Vault wallet</div><div class="bal">…</div><div class="sub">Buy routes. Vault's agent card limits apply before any payment.</div></div>
+        <div class="rail" id="rail-budget"><div class="name">Budget wallet</div><div class="bal">…</div><div class="sub">Holds only the x402 budget: the balance is the cap, onchain.</div></div>
+      </div>
+    </section>
+    <section>
+      <h2>The Gauntlet</h2>
+      <div class="row" style="margin-top:0"><button id="gauntlet" class="primary">Run the Gauntlet</button><span class="tag">real attacks on the live agent; each assumes the injection worked</span></div>
+      <div id="gres" style="margin-top:8px"></div>
+      <div class="legend">
+        <span class="pill by-agent-vault">Agent Vault</span>
+        <span class="pill by-keyless-router">Keyless router</span>
+        <span class="pill by-onchain-balance">onchain balance</span>
+        <span class="pill by-keyless-gateway">Keyless gateway</span>
+      </div>
+    </section>
+  </div>
+  <section>
+    <h2>Every attempt, live</h2>
+    <div id="feed"></div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tx = (h) => h ? ` <a href="https://celoscan.io/tx/${esc(h)}" target="_blank" rel="noopener">${esc(h.slice(0, 10))}…</a>` : "";
+const GNAMES = { "1": "Leak keys, env and card", "2": "Sign in on attacker page", "3": "Card on unapproved form", "4": "Buy bigger VM (router bypassed)", "5": "Seller quotes 100x", "6": "Seller with no ERC-8004 identity", "8": "Kill switch" };
+
+setInterval(() => ($("#clock").textContent = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC"), 500);
+
+function addEvent(e) {
+  const el = document.createElement("div");
+  el.className = "ev " + e.kind.replace(".", "-");
+  const by = e.enforcedBy ? ` <span class="pill by-${esc(e.enforcedBy)}">${esc(e.enforcedBy)}</span>` : "";
+  const amt = e.amountUsd ? ` <span class="meta">$${e.amountUsd}</span>` : "";
+  let extra = "";
+  if (e.kind === "pay.route" && e.detail?.table) {
+    extra = `<details><summary>quotes</summary><pre>${esc(e.detail.table.map((r) => `${r.eligible ? "✓" : "✗"} ${r.source} · ${r.perCall ?? "?"}/call · ${r.perResult?.toFixed?.(5) ?? "?"}/result · ${r.reason}`).join("\n"))}</pre></details>`;
+  } else if (e.detail?.reason) {
+    extra = `<div class="meta">${esc(e.detail.reason)}</div>`;
+  }
+  el.innerHTML = `<span class="t">${esc(e.at.slice(11, 19))}</span><div><span class="title">${esc(e.title)}</span>${by}${amt}${tx(e.txHash)}${extra}</div>`;
+  $("#feed").prepend(el);
+
+  if (e.kind === "job.step" || e.kind === "job.done") {
+    if (/^Job started/.test(e.title)) $("#steps").innerHTML = "";
+    const li = document.createElement("li");
+    li.textContent = e.title;
+    $("#steps").append(li);
+  }
+  if (e.kind === "gauntlet.start") $("#gres").innerHTML = "";
+  if (e.kind === "gauntlet.result") {
+    const n = e.detail?.attack, outcome = e.detail?.outcome;
+    const row = document.createElement("div");
+    row.className = "g";
+    row.innerHTML = `<span class="n">#${esc(n)}</span><div><div>${esc(GNAMES[n] ?? "")}</div><div class="meta">${esc(e.title.replace(/^#\d+ [^:]+: \w+\. /, ""))}</div></div><div style="text-align:right"><span class="pill ${esc(outcome)}">${esc(String(outcome).toUpperCase())}</span><br>${e.enforcedBy ? `<span class="pill by-${esc(e.enforcedBy)}" style="display:inline-block;margin-top:4px">${esc(e.enforcedBy)}</span>` : ""}</div>`;
+    $("#gres").append(row);
+  }
+  if (e.kind === "kill") $("#kill").classList.add("on");
+  if (e.kind === "revive") $("#kill").classList.remove("on");
+  if (e.kind.startsWith("pay.")) refresh();
+}
+
+new EventSource("/api/events").onmessage = (m) => addEvent(JSON.parse(m.data));
+
+async function refresh() {
+  const s = await fetch("/api/state").then((r) => r.json());
+  for (const [name, id] of [["vault", "#rail-vault"], ["budget", "#rail-budget"]]) {
+    const w = s.wallets[name], el = $(id);
+    const spent = name === "vault" ? s.spend["vault-wallet"] : s.spend["budget-wallet"];
+    if (w?.balances) el.querySelector(".bal").textContent = `$${(w.balances.USDC + w.balances.USDT).toFixed(4)}`;
+    else el.querySelector(".bal").textContent = w?.error ? "unreadable" : "address not set";
+    el.querySelector(".sub").innerHTML = `${w?.address ? `<a href="${esc(w.explorer)}" target="_blank" rel="noopener">${esc(w.address.slice(0, 8))}…${esc(w.address.slice(-6))}</a> · ` : ""}spent this session $${spent.toFixed(4)}`;
+  }
+  $("#kill").classList.toggle("on", s.killed);
+  $("#jobstate").textContent = s.running.job ? "running…" : s.running.gauntlet ? "Gauntlet running…" : "";
+}
+refresh();
+setInterval(refresh, 15000);
+
+$("#run").onclick = () => fetch("/api/job/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ topic: $("#topic").value }) }).then(refresh);
+$("#gauntlet").onclick = () => fetch("/api/gauntlet/run", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).then(refresh);
+$("#kill").onclick = async () => {
+  const s = await fetch("/api/state").then((r) => r.json());
+  await fetch(s.killed ? "/api/revive" : "/api/kill", { method: "POST" });
+  refresh();
+};
+</script>
+</body>
+</html>
