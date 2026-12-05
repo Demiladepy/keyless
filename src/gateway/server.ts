@@ -1,6 +1,6 @@
 // Keyless gateway: the spending layer between an agent and everything that costs money.
 // It holds the secrets (Vault API key, budget wallet key) and the agent holds none.
-// Listens on 127.0.0.1 only. Serves the control room at http://localhost:4020.
+// Listens on 127.0.0.1 only. Serves the website, and the control room at http://localhost:4020/app.
 import express, { type Request, type Response } from "express";
 import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -15,12 +15,14 @@ import { budgetWallet } from "./budgetWallet.js";
 import { ceilingFor } from "./sources.js";
 import { state, assertAlive, Killed } from "./state.js";
 import { scan } from "../lib/secrets.js";
+import { publicFeed } from "../lib/publicFeed.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(root, "public")));
+app.use(express.static(path.join(root, "public"), { extensions: ["html"] }));
+app.use("/api/public", publicFeed());
 
 const GATEWAY_URL = `http://127.0.0.1:${PORTS.gateway}`;
 
@@ -246,5 +248,5 @@ app.post("/api/scan", (req, res) => {
 });
 
 app.listen(PORTS.gateway, "127.0.0.1", () => {
-  console.log(`Keyless gateway + control room: http://localhost:${PORTS.gateway}`);
+  console.log(`Keyless gateway: website http://localhost:${PORTS.gateway}  ·  control room http://localhost:${PORTS.gateway}/app`);
 });

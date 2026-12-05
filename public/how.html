@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works · Keyless</title>
+<link rel="icon" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.toc{position:sticky;top:96px;align-self:start;font-size:14px}
+.toc a{display:block;text-decoration:none;color:var(--muted);padding:5px 0 5px 14px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--text);border-color:var(--accent)}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px}
+@media (max-width:900px){.doc{grid-template-columns:1fr}.toc{display:none}}
+.doc section{padding:12px 0 48px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.doc section:last-child{border:0}
+.doc h2{font-size:28px;letter-spacing:-.8px;margin:0 0 14px}
+.doc p,.doc li{color:#bcc5cf;font-size:16.5px}
+.doc li{margin:8px 0}
+.seq{counter-reset:q;list-style:none;padding:0;margin:20px 0}
+.seq li{counter-increment:q;position:relative;padding:14px 16px 14px 56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.seq li::before{content:counter(q);position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:var(--accent)}
+.seq li b{color:var(--text)}
+.note{border-left:3px solid var(--accent);background:rgba(252,255,82,.05);padding:14px 18px;border-radius:0 12px 12px 0;margin:20px 0}
+.note p{margin:0}
+pre.code{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font:13px/1.6 var(--mono);color:#cfd6de}
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<header class="wrap section tight">
+  <p class="eyebrow">How it works</p>
+  <h1 class="h2">A research agent with a budget,<br>not a key ring.</h1>
+  <p class="lead">This page explains where every secret lives, what each spending rail can do, what happens at each step of a job, and what we couldn't do and why.</p>
+</header>
+
+<div class="wrap doc">
+  <nav class="toc">
+    <a href="#arch">Architecture</a><a href="#rails">Two spending rails</a><a href="#job">A job, step by step</a><a href="#x402">One x402 payment</a><a href="#signin">Signing in without seeing</a><a href="#identity">Identity &amp; attribution</a><a href="#limits">Honest limits</a><a href="#run">Run it yourself</a>
+  </nav>
+  <div>
+    <section id="arch">
+      <h2>Architecture</h2>
+      <p>Keyless is three processes on the operator's machine and one public server:</p>
+      <ul>
+        <li><b>The agent</b> plans the job and asks for things. The gateway starts it with an environment scrubbed down to <code>PATH</code> and the gateway's local address. It has no keys, no tokens and no wallet. Everything it sees is logged to <code>data/agent-context.jsonl</code> so it can be checked.</li>
+        <li><b>The gateway</b> listens on <code>127.0.0.1</code> only. It holds the Agent Vault API key and the budget wallet's key, routes every purchase, and hosts the kill switch and the control room.</li>
+        <li><b>The Gauntlet</b> attacks the agent through the same gateway, with the same empty environment.</li>
+        <li><b>The seller</b> is public. It sells triage and brief writing over x402, hosts the Gauntlet's labelled decoy pages, and serves this website. It holds one key: its model provider's.</li>
+      </ul>
+    </section>
+
+    <section id="rails">
+      <h2>Two spending rails</h2>
+      <p>The rails are separate because each can pay different things, and each has its own limit.</p>
+      <ul>
+        <li><b>Agent Vault wallet.</b> It pays Buy's routes (X post search). The account holder sets agent card limits on Vault's dashboard: per payment, per week, per month. Vault checks them before any payment and asks the account holder above a threshold. The agent never sees the wallet's key.</li>
+        <li><b>Budget wallet.</b> A fresh wallet used for nothing else, holding only the x402 budget, so its balance is a hard onchain cap. It pays x402 sellers, including ours. Its code also refuses any payment the router didn't approve for that exact URL, payee and amount, and anything over the per-payment maximum.</li>
+      </ul>
+      <div class="note"><p>Why not one wallet? Agent Vault's wallet only pays Buy's own routes; sellers listed on Buy are paid directly, not through it. So a second rail pays our seller through Celo's facilitator.</p></div>
+    </section>
+
+    <section id="job">
+      <h2>A job, step by step</h2>
+      <ol class="seq">
+        <li><b>Buy posts.</b> The agent asks the gateway for posts on the question. The router quotes every source and checks the per-result ceiling, then pays Buy's X post search from the Vault wallet, page by page.</li>
+        <li><b>Triage.</b> The router asks every seller that offers triage for a quote, refuses any over the ceiling or without an ERC-8004 identity, and buys from the cheapest one left. The quote table is in the live feed.</li>
+        <li><b>Write the brief.</b> Our seller writes structured JSON: a summary, findings that each cite their posts, and open questions. It treats posts as data, not instructions.</li>
+        <li><b>Publish.</b> The agent opens the publishing site in Agent Vault's browser and asks Vault to fill the login using the token's <em>name</em>. Vault fills the real value. The agent posts the brief.</li>
+        <li><b>Receipt.</b> The brief ends with every payment, its price and its transaction, and is saved to the ledger.</li>
+      </ol>
+    </section>
+
+    <section id="x402">
+      <h2>One x402 payment</h2>
+      <ol class="seq">
+        <li>The gateway calls the seller and gets <b>402 Payment Required</b>, with the price, asset, network <code>eip155:42220</code> and payee.</li>
+        <li>The router checks the price against its ceiling and the payee against the ERC-8004 Identity Registry, then approves that exact URL, payee and amount for two minutes.</li>
+        <li>The budget wallet signs an EIP-3009 authorization for USDC or USD₮. No gas, no approval transaction.</li>
+        <li>The seller hands it to <b>Celo's native facilitator</b> (<code>api.x402.celo.org</code>), which verifies and settles it onchain, then the seller answers.</li>
+        <li>The transaction hash comes back in the response header and goes into the ledger with a celoscan link.</li>
+      </ol>
+    </section>
+
+    <section id="signin">
+      <h2>Signing in without seeing</h2>
+      <p>Agent Vault gives the agent placeholders, such as a token named <code>password</code>. When the agent fills a field with it, Vault's proxy puts in the real value, and only on the domain the login was saved for. On any other domain it refuses with <code>login_blocked</code>.</p>
+      <div class="note"><p>After the first fill, Vault blacks out screenshots and refuses page snapshots for that session, so nothing the agent reads can carry the secret back. That's why Keyless signs in to <b>publish</b> rather than to read: posting needs no reading.</p></div>
+    </section>
+
+    <section id="identity">
+      <h2>Identity &amp; attribution</h2>
+      <ul>
+        <li><b>ERC-8004.</b> The agent and the seller are each registered in the Identity Registry on Celo (<code>0x8004A169…a432</code>). The seller publishes its agent ID at <code>/.well-known/erc8004.json</code>, and the router checks the registry's <code>ownerOf</code> before paying.</li>
+        <li><b>ERC-8021.</b> Every transaction Keyless sends carries an attribution tag derived from this repository, so its activity onchain can be credited and checked with <code>npm run check-tags</code>.</li>
+      </ul>
+    </section>
+
+    <section id="limits">
+      <h2>Honest limits</h2>
+      <ul>
+        <li>The agent cannot read pages behind a login it signed in to. Vault blocks it on purpose.</li>
+        <li>Buy-listed third-party sellers can't be paid from the Vault wallet; they go through the budget wallet.</li>
+        <li>There's no public API for Vault's activity log or its "Stop every agent" switch, so those are shown on Vault's dashboard during the demo, next to Keyless's own kill switch.</li>
+        <li>Every figure on this site comes from the recorded event log. If nothing has run, the site says so.</li>
+      </ul>
+    </section>
+
+    <section id="run">
+      <h2>Run it yourself</h2>
+<pre class="code">git clone https://github.com/Demiladepy/keyless.git
+cd keyless &amp;&amp; npm install
+npm install https://app.agentvault.io/sdk/agentvault-playwright.tgz
+cp .env.example .env      # fill it in
+npm run seller            # public seller + website
+npm run gateway           # local gateway + control room
+npm run doctor            # checks everything, spends nothing</pre>
+      <p>Full setup in the <a href="https://github.com/Demiladepy/keyless#readme" target="_blank" rel="noopener">README</a>.</p>
+    </section>
+  </div>
+</div>
+<div id="foot"></div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

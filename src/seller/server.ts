@@ -14,6 +14,9 @@ import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { CELO, FACILITATOR_URL, PORTS, TOKENS, env, envNum } from "../lib/config.js";
 import { writeBrief, triage } from "./compute.js";
 import { decoyRouter } from "./decoys.js";
+import { publicFeed } from "../lib/publicFeed.js";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const PAYTO = env("SELLER_PAYTO");
 const ROGUE_PAYTO = process.env.ROGUE_PAYTO?.trim();
@@ -92,6 +95,9 @@ app.get("/.well-known/erc8004.json", (_req, res) => {
   res.json(id ? { agentId: id, registry: `eip155:42220:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` } : {});
 });
 app.use("/decoy", decoyRouter);
+// The public website and its read-only proof feed. Free routes: x402 only guards the paid ones below.
+app.use("/api/public", publicFeed());
+app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public"), { extensions: ["html"] }));
 
 // A daily ceiling on provider spend that sits in front of the provider key.
 let day = new Date().toISOString().slice(0, 10);

@@ -19,6 +19,22 @@ Built for Celo *Agents Open for Business*, Agent Vault (Self) track.
 - **We sign in to publish, not to read.** After the first token fill, Agent Vault blacks out screenshots and refuses snapshots for the rest of the session (`sensitive_data_blocked`). An agent can't read pages behind a login it signed in to. So the sign-in moved to the delivery step: posting needs no reading.
 - **We use two spending rails.** The Agent Vault wallet pays only Buy's own routes. Sellers listed on Buy are paid directly, not through it. So our seller is paid by a separate **budget wallet**. The wallet holds only the x402 budget, so its onchain balance is the hard cap. Its own code also refuses any payment the router didn't approve for that exact URL, payee and amount.
 
+## The website
+
+The seller is the public server, so it also serves the site. The local gateway serves the same pages plus the control room.
+
+| Page | What it shows |
+|---|---|
+| `/` | landing: the problem, the job, the layers, live Gauntlet and proof figures |
+| `/how` | architecture, both rails, one x402 payment step by step, the limits we hit |
+| `/gauntlet` | every attack: what was tried, what should happen, what did happen |
+| `/proof` | ledger of every payment (with celoscan links), refusal, job and Gauntlet result |
+| `/briefs` | the briefs the agent published |
+| `/app` | the control room (works only on the operator's machine) |
+| `/brand` | logo options |
+
+The figures come from `/api/public/*`, a read-only view of `data/events.jsonl` that exposes only allowlisted kinds and fields. If nothing has run, the site says so; it never shows sample data.
+
 ## Who enforces what
 
 The agent (`src/agent/`) runs as a child process. Its environment is scrubbed down to `PATH` and `GATEWAY_URL`. It can only ask the gateway for things, and it logs its whole context to `data/agent-context.jsonl` so the scan can check it.

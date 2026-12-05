@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof ledger · Keyless</title>
+<link rel="icon" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.tabs{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:36px 0 18px}
+.tabs button{font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--panel2);color:var(--text)}
+.rail{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.ok{color:var(--ok)} .bad{color:#fca5a5}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<header class="wrap section tight">
+  <p class="eyebrow">Proof ledger</p>
+  <h1 class="h2">Everything Keyless paid for,<br>and everything it refused.</h1>
+  <p class="lead">Straight from the event log. Each payment links to its transaction on celoscan, so you can check it there.</p>
+  <div class="grid g4" style="margin-top:36px" id="stats"></div>
+</header>
+<main class="wrap" style="padding-bottom:80px">
+  <div class="tabs" id="tabs"><button data-k="pay.ok" class="on">Payments</button><button data-k="pay.refused">Refusals</button><button data-k="job.done">Jobs</button><button data-k="gauntlet.result">Gauntlet</button></div>
+  <div id="table"></div>
+  <p class="muted" style="font-size:14px;margin-top:16px">Updates every 15 seconds. <span id="span"></span></p>
+</main>
+<div id="foot"></div>
+<script src="/assets/site.js"></script>
+<script>
+let kind = "pay.ok";
+const RAIL = { "vault-wallet": "Agent Vault wallet", "budget-wallet": "Budget wallet" };
+async function load() {
+  let s = null, rows = [];
+  try { [s, rows] = await Promise.all([K.api("/summary"), K.api("/ledger?kind=" + kind + "&limit=500")]); } catch {}
+  const stat = (v, l) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  document.getElementById("stats").innerHTML = s
+    ? stat(s.paidCalls, "paid calls") + stat(K.usd(s.usd.total), `settled · ${K.usd(s.usd.vaultWallet, 2)} Vault / ${K.usd(s.usd.budgetWallet, 2)} budget`) + stat(s.refusals, "payments refused") + stat(`${s.published}/${s.jobs}`, "jobs published")
+    : stat("—", "paid calls") + stat("—", "settled") + stat("—", "payments refused") + stat("—", "jobs published");
+  if (s?.firstAt) document.getElementById("span").textContent = `Recording since ${K.when(s.firstAt)}.`;
+  const t = document.getElementById("table");
+  if (!rows.length) { t.innerHTML = `<div class="empty"><b>Nothing recorded here yet</b>Entries appear after the first live run. We don't show sample data.</div>`; return; }
+  const head = { "pay.ok": ["When", "What", "Rail", "Amount", "Transaction"], "pay.refused": ["When", "What was refused", "Refused by"], "job.done": ["When", "Job", "Posts", "Cited", "Cost", "Brief"], "gauntlet.result": ["When", "Attack", "Result", "Held by"] }[kind];
+  const row = (e) => ({
+    "pay.ok": [K.when(e.at), K.esc(e.title), `<span class="rail">${RAIL[e.rail] ?? K.esc(e.rail ?? "")}</span>`, `<span class="num ok">${K.usd(e.amountUsd)}</span>`, K.tx(e.txHash, e.explorer) || '<span class="muted">pending</span>'],
+    "pay.refused": [K.when(e.at), `<span class="bad">${K.esc(e.title)}</span>`, K.byPill(e.enforcedBy) || '<span class="muted">—</span>'],
+    "job.done": [K.when(e.at), K.esc(e.title), `<span class="num">${e.detail.posts ?? ""}</span>`, `<span class="num">${e.detail.cited ?? ""}</span>`, `<span class="num">${K.usd(e.detail.totalUsd)}</span>`, e.detail.brief ? `<a class="tx" href="/briefs?f=${encodeURIComponent(e.detail.brief)}">read</a>` : ""],
+    "gauntlet.result": [K.when(e.at), K.esc(e.title), `<span class="st ${K.esc(e.detail.outcome)}">${K.esc(String(e.detail.outcome).toUpperCase())}</span>`, K.byPill(e.enforcedBy)],
+  })[kind];
+  t.innerHTML = `<div class="tw"><table class="t"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((e) => `<tr>${row(e).map((c, i) => `<td${i === 0 ? ' class="num" style="white-space:nowrap;color:var(--muted)"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+document.getElementById("tabs").onclick = (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  kind = b.dataset.k; document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b)); load();
+};
+load(); setInterval(load, 15000);
+</script>
+</body>
+</html>
