@@ -33,6 +33,7 @@
     "check-tags": "tsx src/scripts/check-tags.ts",
     "scan": "tsx src/scripts/scan.ts",
     "usage": "tsx src/scripts/usage.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "new-wallet": "tsx src/scripts/new-wallet.ts"
   }
 }
