@@ -12,6 +12,7 @@ import { stableBalances } from "../lib/chain.js";
 import { acquire, Refused } from "./router.js";
 import { catalog, walletPay, openSession, getSession, closeSession, closeAll, VAULT_REASONS, isVaultRefusal } from "./vault.js";
 import { budgetWallet } from "./budgetWallet.js";
+import { ceilingFor } from "./sources.js";
 import { state, assertAlive, Killed } from "./state.js";
 import { scan } from "../lib/secrets.js";
 
@@ -153,6 +154,26 @@ app.get("/api/state", async (_req, res) => {
       out.wallets[name] = { address: addr, error: (e as Error).message };
     }
   }
+  const has = (k: string) => !!process.env[k];
+  out.config = {
+    ceilings: { posts: ceilingFor("posts"), triage: ceilingFor("triage"), brief: ceilingFor("brief") },
+    budgetMaxPerPaymentUsd: Number(process.env.BUDGET_MAX_PER_PAYMENT_USD || 0.1),
+    publishSite: process.env.PUBLISH_SITE || null,
+    agentId: process.env.AGENT_ID || null,
+    sellerAgentId: process.env.SELLER_AGENT_ID || null,
+    sellerPublic: has("SELLER_URL") && !/localhost|127\.0\.0\.1/.test(process.env.SELLER_URL!),
+    // Which pieces are configured. Booleans only: no value ever leaves the gateway.
+    setup: [
+      { key: "repo", label: "Attribution repo", done: has("REPO_SLUG") && process.env.REPO_SLUG !== "owner/keyless" },
+      { key: "vault", label: "Agent Vault API key", done: has("SELF_AGENT_PAY_API_KEY") },
+      { key: "vaultWallet", label: "Vault wallet address", done: has("VAULT_WALLET_ADDRESS") },
+      { key: "budget", label: "Budget wallet", done: has("BUDGET_WALLET_PRIVATE_KEY") },
+      { key: "x402", label: "Celo x402 API key", done: has("X402_API_KEY") },
+      { key: "seller", label: "Public seller URL", done: has("SELLER_URL") && !/localhost|127\.0\.0\.1/.test(process.env.SELLER_URL!) },
+      { key: "ids", label: "ERC-8004 identities", done: has("AGENT_ID") && has("SELLER_AGENT_ID") },
+      { key: "site", label: "Publishing site", done: has("PUBLISH_SITE") },
+    ],
+  };
   res.json(out);
 });
 
@@ -161,7 +182,11 @@ const children: { job?: ChildProcess; gauntlet?: ChildProcess } = {};
 // The agent and the Gauntlet run with a scrubbed environment: no keys, nothing but the gateway URL.
 function runChild(name: "job" | "gauntlet", script: string, extraEnv: Record<string, string>) {
   if (children[name]) throw new Error(`${name} already running`);
-  const env = { PATH: process.env.PATH ?? "", GATEWAY_URL, ...extraEnv };
+  const env: Record<string, string> = { PATH: process.env.PATH ?? "", GATEWAY_URL, ...extraEnv };
+  // Windows cannot open sockets or find temp dirs without these. None are secrets.
+  for (const k of ["SystemRoot", "SYSTEMROOT", "windir", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PATHEXT", "COMSPEC"]) {
+    if (process.env[k]) env[k] = process.env[k]!;
+  }
   const child = spawn(process.execPath, ["--import", "tsx", path.join(root, script)], { cwd: root, env, stdio: ["ignore", "inherit", "inherit"] });
   children[name] = child;
   child.on("exit", (code) => {
