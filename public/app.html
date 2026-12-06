@@ -207,6 +207,21 @@ table.q td.num{white-space:nowrap}
       </div>
       <div class="sub" style="margin-top:12px">Router ceilings per result: <span class="num" id="ceil"></span></div>
     </section>
+
+    <section class="card">
+      <div class="head"><h2>Guards</h2><span class="sub">Who stands behind the agent, and who watches its keys</span></div>
+      <div class="rails">
+        <div class="rail" id="g-self">
+          <div class="name"><span class="by by-self-agent-id">Self Agent ID</span></div>
+          <div class="bal unset">Not registered. Run <code>npm run self-register</code> and scan the QR with the Self app.</div>
+        </div>
+        <div class="rail" id="g-watch">
+          <div class="name"><span class="by by-watchdog">Watchdog</span></div>
+          <div class="bal unset">Off. Set <code>ANTHROPIC_ADMIN_KEY</code>, then <code>npm run watchdog -- keys --save</code>.</div>
+          <ul hidden></ul>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div class="col">
@@ -236,7 +251,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const usd = (n) => "$" + Number(n || 0).toFixed(4);
 const txLink = (h) => h ? `<a class="tx" href="https://celoscan.io/tx/${esc(h)}" target="_blank" rel="noopener">${esc(h.slice(0, 10))}…↗</a>` : "";
-const BY = { "agent-vault": "Agent Vault", "keyless-router": "Keyless router", "onchain-balance": "onchain balance", "keyless-gateway": "Keyless gateway", seller: "seller" };
+const BY = { "agent-vault": "Agent Vault", "keyless-router": "Keyless router", "onchain-balance": "onchain balance", "keyless-gateway": "Keyless gateway", seller: "seller", "self-agent-id": "Self Agent ID", watchdog: "Keyless watchdog" };
 const byPill = (b) => b ? `<span class="by by-${esc(b)}">${esc(BY[b] ?? b)}</span>` : "";
 
 setInterval(() => ($("#clock").textContent = new Date().toISOString().slice(11, 19) + " UTC"), 500);
@@ -403,6 +418,24 @@ async function refresh() {
     $("#setup").hidden = left === 0;
     $("#setupn").textContent = `${c.setup.length - left}/${c.setup.length}`;
     $("#setupitems").innerHTML = c.setup.map((x) => `<span class="it ${x.done ? "done" : ""}">${esc(x.label)}</span>`).join("");
+  }
+  if (s.selfAgent) {
+    $("#g-self .bal").outerHTML = `<div class="bal">#${esc(s.selfAgent.agentId)}</div><div class="sub">Human-backed agent on Self Agent ID, ${esc(s.selfAgent.network)}. Every request to a seller is signed with it.</div>`;
+  }
+  const wd = s.watchdog;
+  if (wd?.enabled) {
+    const el = $("#g-watch");
+    const b = $(".bal", el);
+    b.className = "bal" + (wd.revoked ? "" : "");
+    b.textContent = wd.revoked ? "Key switched off" : wd.error ? "Can't read usage" : "Watching";
+    b.style.color = wd.revoked || wd.error ? "var(--bad)" : "";
+    const ul = $("ul", el); ul.hidden = false;
+    const n = (x) => Number(x || 0).toLocaleString();
+    ul.innerHTML = `<li><span>Key</span><span>${esc(wd.keyId)}</span></li>
+      <li><span>Report covers until</span><span>${wd.reportedUntil ? esc(wd.reportedUntil.slice(11, 16)) + " UTC" : "nothing yet"}</span></li>
+      <li><span>Tokens: provider / logged</span><span>${n(wd.providerTokens)} / ${n(wd.expectedTokens)}</span></li>
+      ${wd.drill ? `<li><span>Leak drill</span><span>${wd.drill.resolved ? "resolved" : "waiting"} · ${n(wd.drill.tokens)} tok</span></li>` : ""}
+      ${wd.error ? `<li><span>Error</span><span title="${esc(wd.error)}">${esc(wd.error.slice(0, 40))}</span></li>` : ""}`;
   }
   setKilled(!!s.killed);
   const busy = s.running?.job || s.running?.gauntlet;
