@@ -1,8 +1,8 @@
 // npm run new-wallet -- budget|seller|rogue
 // Creates a fresh wallet and writes it straight into .env, so the private key is never copied or pasted.
 // Prints only the public address. Refuses to overwrite a key that is already set.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { envFileExists, envFileGet, envFileSet } from "../lib/envfile.js";
 
 const kind = process.argv[2];
 const plan: Record<string, { key?: string; address?: string; why: string }> = {
@@ -15,28 +15,19 @@ if (!p) {
   console.log("usage: npm run new-wallet -- budget|seller|rogue");
   process.exit(1);
 }
-if (!existsSync(".env")) {
+if (!envFileExists()) {
   console.log("No .env here. Run this from the keyless folder after: Copy-Item .env.example .env");
   process.exit(1);
 }
-
-let env = readFileSync(".env", "utf8");
-const current = (k: string) => env.match(new RegExp(`^${k}=([^\\s#]*)`, "m"))?.[1] ?? "";
 const target = p.key ?? p.address!;
-if (current(target)) {
+if (envFileGet(target)) {
   console.log(`${target} is already set in .env. Not overwriting it.`);
   process.exit(1);
 }
-const set = (k: string, v: string) => {
-  const re = new RegExp(`^${k}=.*$`, "m");
-  env = re.test(env) ? env.replace(re, `${k}=${v}`) : env.trimEnd() + `\n${k}=${v}\n`;
-};
 
 const pk = generatePrivateKey();
 const address = privateKeyToAccount(pk).address;
-if (p.key) set(p.key, pk);
-if (p.address) set(p.address, address);
-writeFileSync(".env", env);
+envFileSet({ ...(p.key ? { [p.key]: pk } : {}), ...(p.address ? { [p.address]: address } : {}) });
 
 console.log(`New ${kind} wallet: ${address}`);
 console.log(`  saved to .env as ${[p.key, p.address].filter(Boolean).join(" and ")}`);
