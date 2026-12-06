@@ -34,7 +34,7 @@ header{position:sticky;top:12px;z-index:5;display:flex;align-items:center;gap:12
 .dot.dead{background:var(--bad)}
 .spacer{flex:1}
 #clock{color:var(--muted);font-size:12px}
-button{font:inherit;font-weight:500;cursor:pointer;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--text);padding:10px 18px;transition:background .15s,border-color .15s}
+button{font:inherit;font-weight:500;cursor:pointer;white-space:nowrap;border-radius:100px;border:1px solid var(--line2);background:#fff;color:var(--text);padding:10px 18px;transition:background .15s,border-color .15s}
 button:hover{border-color:var(--text)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -426,7 +426,7 @@ async function refresh() {
   if (wd?.enabled) {
     const el = $("#g-watch");
     const b = $(".bal", el);
-    b.className = "bal" + (wd.revoked ? "" : "");
+    b.className = "bal";
     b.textContent = wd.revoked ? "Key switched off" : wd.error ? "Can't read usage" : "Watching";
     b.style.color = wd.revoked || wd.error ? "var(--bad)" : "";
     const ul = $("ul", el); ul.hidden = false;
