@@ -38,6 +38,7 @@
     "new-wallet": "tsx src/scripts/new-wallet.ts",
     "send": "tsx src/scripts/send.ts",
     "try": "tsx src/scripts/try.ts",
-    "self-register": "tsx src/scripts/self-register.ts"
+    "self-register": "tsx src/scripts/self-register.ts",
+    "watchdog": "tsx src/scripts/watchdog.ts"
   }
 }
