@@ -52,12 +52,12 @@
 .step .rail{margin-top:16px;font-size:12.5px;color:var(--muted);display:inline-block;background:var(--panel2);padding:4px 10px;border-radius:var(--r-pill)}
 
 /* layers */
-.layer{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;align-items:start;padding:20px 0;border-top:1px solid var(--line)}
+.layer{display:grid;grid-template-columns:220px 1fr 1fr;gap:24px;align-items:start;padding:24px 0;border-top:1px solid var(--line)}
 .layer:last-child{border-bottom:1px solid var(--line)}
-.layer .who{font-weight:700;display:flex;align-items:center;gap:10px}
-.layer .sw{width:10px;height:10px;border-radius:3px}
-.layer .holds,.layer .says{font-size:14.5px;color:#b8c1cc}
-.layer .lbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:4px}
+.layer .who{font-weight:500;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.layer .sw{width:10px;height:10px;border-radius:50%;border:1px solid var(--line2)}
+.layer .holds,.layer .says{font-size:14.5px;color:var(--ink2)}
+.layer .lbl{font-size:12.5px;color:var(--faint);margin-bottom:4px}
 @media (max-width:760px){.layer{grid-template-columns:1fr}}
 
 /* gauntlet preview */
@@ -135,12 +135,14 @@
 <section class="section">
   <div class="wrap">
     <p class="eyebrow">Defence in layers</p>
-    <h2 class="h2">Four layers can say no.<br>The agent isn't one of them.</h2>
+    <h2 class="h2">Six layers can say no.<br>The agent isn't one of them.</h2>
     <p class="lead">Every refusal is labelled with the layer that made it, so you can see which guarantee did the work.</p>
     <div style="margin-top:40px">
       <div class="layer"><div class="who"><span class="sw" style="background:var(--vault)"></span>Agent Vault</div><div><div class="lbl">Holds</div><div class="holds">Passwords, the card, the Vault wallet</div></div><div><div class="lbl">Says no to</div><div class="says">Logins on the wrong domain, payments over the agent card's limits, anything while paused</div></div></div>
       <div class="layer"><div class="who"><span class="sw" style="background:var(--chain)"></span>Onchain balance</div><div><div class="lbl">Holds</div><div class="holds">Nothing but the x402 budget</div></div><div><div class="lbl">Says no to</div><div class="says">Spending more than the budget wallet holds, whatever the code does</div></div></div>
       <div class="layer"><div class="who"><span class="sw" style="background:var(--router)"></span>Keyless router</div><div><div class="lbl">Holds</div><div class="holds">Ceilings per result, the seller identity check</div></div><div><div class="lbl">Says no to</div><div class="says">Overpriced quotes, sellers with no ERC-8004 identity, sellers asking for proofs we didn't opt into</div></div></div>
+      <div class="layer"><div class="who"><span class="sw" style="background:#fff;border-color:var(--accent)"></span>Self Agent ID</div><div><div class="lbl">Holds</div><div class="holds">Proof that a real, passport-verified human stands behind the agent; nothing about the passport itself</div></div><div><div class="lbl">Says no to</div><div class="says">Agents with no human behind them, refused by our seller before any price is quoted, and one shared quota per human</div></div></div>
+      <div class="layer"><div class="who"><span class="sw" style="background:var(--ink2)"></span>Keyless watchdog</div><div><div class="lbl">Holds</div><div class="holds">An admin key that can switch keys off, never the keys themselves</div></div><div><div class="lbl">Says no to</div><div class="says">A leaked model key: tokens no job explains get the key deactivated, about 30 minutes after the leak starts</div></div></div>
       <div class="layer"><div class="who"><span class="sw" style="background:var(--gw)"></span>Keyless gateway</div><div><div class="lbl">Holds</div><div class="holds">The Vault API key and the budget wallet key, on the operator's machine only</div></div><div><div class="lbl">Says no to</div><div class="says">Everything once the kill switch is on, and any payment the router didn't approve</div></div></div>
     </div>
   </div>
