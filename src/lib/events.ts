@@ -23,6 +23,7 @@ export type KeylessEvent = {
     | "gauntlet.result"
     | "kill"
     | "revive"
+    | "watchdog"
     | "info"
     | "error";
   title: string;
