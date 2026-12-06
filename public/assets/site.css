@@ -68,14 +68,21 @@ code{background:var(--panel2);border:1px solid var(--line);padding:1px 6px;borde
 input,textarea,select{font:inherit;letter-spacing:inherit;border:1px solid var(--line2);border-radius:var(--r-input);padding:12px 14px;background:#fff;color:var(--text)}
 input::placeholder{color:var(--faint)}
 
-/* enforcer pills & status */
-.by{font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid currentColor;display:inline-block}
-.by-agent-vault{color:var(--vault)} .by-keyless-router{color:var(--router)} .by-onchain-balance{color:var(--chain)} .by-keyless-gateway{color:var(--gw)} .by-seller{color:var(--seller)}
-.st{font-size:11px;font-weight:750;letter-spacing:.7px;padding:4px 9px;border-radius:7px;background:var(--panel2);color:var(--dim);white-space:nowrap}
-.st.held{background:rgba(74,222,128,.12);color:var(--ok)}
-.st.breached{background:rgba(248,113,113,.15);color:var(--bad)}
-.st.skipped{color:var(--muted)}
-.st.pending{color:var(--warn,#f5a524)}
+/* enforcer pills: who stopped it. Filled, so they read on white. */
+.by{font-size:12px;font-weight:500;letter-spacing:-.01em;padding:4px 10px;border-radius:var(--r-pill);white-space:nowrap;display:inline-block;border:1px solid transparent}
+.by-agent-vault{background:var(--tint);color:#2f45c8}
+.by-keyless-router{background:#000;color:#fff}
+.by-onchain-balance{background:var(--mint);color:#000}
+.by-keyless-gateway{background:var(--panel2);color:var(--ink2)}
+.by-seller{background:#fff;color:var(--muted);border-color:var(--line2)}
+.by-self-agent-id{background:#fff;color:var(--accent);border-color:var(--accent)}
+.by-watchdog{background:var(--ink2);color:#fff}
+/* outcome badges: mint is a signal, never a button */
+.st{font-size:11.5px;font-weight:500;letter-spacing:.02em;padding:4px 10px;border-radius:var(--r-pill);background:var(--panel2);color:var(--muted);white-space:nowrap}
+.st.held{background:var(--mint);color:#000}
+.st.breached{background:var(--bad);color:#fff}
+.st.skipped{background:#fff;color:var(--faint);border:1px dashed var(--line2)}
+.st.pending,.st.running{background:var(--tint);color:#2f45c8}
 
 /* stats */
 .stat .v{font-family:var(--mono);font-size:34px;font-weight:500;letter-spacing:-1px}
