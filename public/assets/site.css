@@ -118,12 +118,12 @@ table.t tr:hover td{background:#fafafa}
 .sparkle.sm{width:16px;height:16px}
 .sparkle.lg{width:44px;height:44px}
 
-/* prose (briefs) */
-.prose{max-width:760px;font-size:17px;line-height:1.75;color:#cfd5dc}
-.prose h1{font-size:36px;letter-spacing:-1px;line-height:1.15;color:var(--text);margin:0 0 18px}
-.prose h2{font-size:23px;letter-spacing:-.4px;color:var(--text);margin:40px 0 12px}
-.prose h3{font-size:18px;color:var(--text);margin:28px 0 8px}
-.prose a{color:var(--vault)}
-.prose blockquote{margin:16px 0;padding:4px 18px;border-left:3px solid var(--line2);color:var(--muted)}
+/* prose (briefs): a reading column with a serif title */
+.prose{max-width:720px;font-size:17px;line-height:1.75;color:#262626;letter-spacing:-.015em}
+.prose h1{font-family:var(--serif);font-weight:300;font-size:52px;letter-spacing:-1.2px;line-height:.95;color:var(--text);margin:0 0 24px}
+.prose h2{font-size:22px;font-weight:500;letter-spacing:-.03em;color:var(--text);margin:44px 0 12px}
+.prose h3{font-size:17px;font-weight:500;color:var(--text);margin:28px 0 8px}
+.prose a{color:var(--accent);text-decoration-color:var(--tint);text-underline-offset:3px}
+.prose blockquote{margin:20px 0;padding:14px 20px;background:var(--panel2);border-radius:var(--r-input);color:var(--ink2)}
 .prose li{margin:6px 0}
-.prose hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.prose hr{border:0;border-top:1px solid var(--line);margin:36px 0}
