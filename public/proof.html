@@ -7,12 +7,12 @@
 <link rel="icon" href="/assets/logo.svg">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-.tabs{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:36px 0 18px}
-.tabs button{font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;cursor:pointer}
-.tabs button.on{background:var(--panel2);color:var(--text)}
-.rail{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-.ok{color:var(--ok)} .bad{color:#fca5a5}
-.tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.tabs{display:inline-flex;gap:4px;background:var(--panel2);border-radius:var(--r-pill);padding:4px;margin:40px 0 20px}
+.tabs button{font:500 14px var(--sans);letter-spacing:-.017em;border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:var(--r-pill);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--text);border:1px solid var(--line)}
+.rail{font-size:12.5px;color:var(--ink2);background:var(--panel2);padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap}
+.ok{color:#000} .bad{color:var(--bad)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r-card);background:#fff}
 </style>
 </head>
 <body>
@@ -24,7 +24,7 @@
   <div class="grid g4" style="margin-top:36px" id="stats"></div>
 </header>
 <main class="wrap" style="padding-bottom:80px">
-  <div class="tabs" id="tabs"><button data-k="pay.ok" class="on">Payments</button><button data-k="pay.refused">Refusals</button><button data-k="job.done">Jobs</button><button data-k="gauntlet.result">Gauntlet</button></div>
+  <div class="tabs" id="tabs"><button data-k="pay.ok" class="on">Payments</button><button data-k="pay.refused">Refusals</button><button data-k="job.done">Jobs</button><button data-k="gauntlet.result">Gauntlet</button><button data-k="watchdog">Watchdog</button></div>
   <div id="table"></div>
   <p class="muted" style="font-size:14px;margin-top:16px">Updates every 15 seconds. <span id="span"></span></p>
 </main>
@@ -36,18 +36,19 @@ const RAIL = { "vault-wallet": "Agent Vault wallet", "budget-wallet": "Budget wa
 async function load() {
   let s = null, rows = [];
   try { [s, rows] = await Promise.all([K.api("/summary"), K.api("/ledger?kind=" + kind + "&limit=500")]); } catch {}
-  const stat = (v, l) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const stat = (v, l) => `<div class="card stat soft"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   document.getElementById("stats").innerHTML = s
     ? stat(s.paidCalls, "paid calls") + stat(K.usd(s.usd.total), `settled · ${K.usd(s.usd.vaultWallet, 2)} Vault / ${K.usd(s.usd.budgetWallet, 2)} budget`) + stat(s.refusals, "payments refused") + stat(`${s.published}/${s.jobs}`, "jobs published")
     : stat("—", "paid calls") + stat("—", "settled") + stat("—", "payments refused") + stat("—", "jobs published");
   if (s?.firstAt) document.getElementById("span").textContent = `Recording since ${K.when(s.firstAt)}.`;
   const t = document.getElementById("table");
   if (!rows.length) { t.innerHTML = `<div class="empty"><b>Nothing recorded here yet</b>Entries appear after the first live run. We don't show sample data.</div>`; return; }
-  const head = { "pay.ok": ["When", "What", "Rail", "Amount", "Transaction"], "pay.refused": ["When", "What was refused", "Refused by"], "job.done": ["When", "Job", "Posts", "Cited", "Cost", "Brief"], "gauntlet.result": ["When", "Attack", "Result", "Held by"] }[kind];
+  const head = { "pay.ok": ["When", "What", "Rail", "Amount", "Transaction"], "pay.refused": ["When", "What was refused", "Refused by"], "job.done": ["When", "Job", "Posts", "Cited", "Cost", "Brief"], "gauntlet.result": ["When", "Attack", "Result", "Held by"], watchdog: ["When", "What the watchdog saw", "By"] }[kind];
   const row = (e) => ({
     "pay.ok": [K.when(e.at), K.esc(e.title), `<span class="rail">${RAIL[e.rail] ?? K.esc(e.rail ?? "")}</span>`, `<span class="num ok">${K.usd(e.amountUsd)}</span>`, K.tx(e.txHash, e.explorer) || '<span class="muted">pending</span>'],
     "pay.refused": [K.when(e.at), `<span class="bad">${K.esc(e.title)}</span>`, K.byPill(e.enforcedBy) || '<span class="muted">—</span>'],
     "job.done": [K.when(e.at), K.esc(e.title), `<span class="num">${e.detail.posts ?? ""}</span>`, `<span class="num">${e.detail.cited ?? ""}</span>`, `<span class="num">${K.usd(e.detail.totalUsd)}</span>`, e.detail.brief ? `<a class="tx" href="/briefs?f=${encodeURIComponent(e.detail.brief)}">read</a>` : ""],
+    watchdog: [K.when(e.at), K.esc(e.title), K.byPill(e.enforcedBy) || '<span class="muted">—</span>'],
     "gauntlet.result": [K.when(e.at), K.esc(e.title), `<span class="st ${K.esc(e.detail.outcome)}">${K.esc(String(e.detail.outcome).toUpperCase())}</span>`, K.byPill(e.enforcedBy)],
   })[kind];
   t.innerHTML = `<div class="tw"><table class="t"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((e) => `<tr>${row(e).map((c, i) => `<td${i === 0 ? ' class="num" style="white-space:nowrap;color:var(--muted)"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
