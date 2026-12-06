@@ -40,15 +40,16 @@
 
 /* problem */
 .prob .card{display:flex;flex-direction:column;gap:12px}
-.prob .attack{font-size:14px;color:#fca5a5;font-weight:600}
-.prob .answer{border-top:1px solid var(--line);padding-top:12px;font-size:14.5px;color:#c8d0da}
-.prob .answer b{color:var(--ok)}
+.prob .attack{font-family:var(--serif);font-weight:300;font-size:26px;line-height:1.05;letter-spacing:-.5px;color:#000}
+.prob .answer{border-top:1px solid var(--line);padding-top:14px;font-size:14.5px;color:var(--ink2)}
+.prob .answer b{font-weight:500;color:#000}
+.prob .answer b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:7px;vertical-align:1px}
 
 /* steps */
 .steps{counter-reset:s}
-.step{position:relative;padding-top:52px}
-.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;top:22px;left:24px;font-family:var(--mono);font-size:13px;color:var(--accent)}
-.step .rail{margin-top:14px;font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.step{position:relative;padding-top:60px}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;top:20px;left:24px;font-family:var(--serif);font-weight:300;font-size:30px;line-height:1;color:var(--accent)}
+.step .rail{margin-top:16px;font-size:12.5px;color:var(--muted);display:inline-block;background:var(--panel2);padding:4px 10px;border-radius:var(--r-pill)}
 
 /* layers */
 .layer{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;align-items:start;padding:20px 0;border-top:1px solid var(--line)}
@@ -117,15 +118,15 @@
   </div>
 </section>
 
-<section class="section" style="background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+<section class="section">
   <div class="wrap">
     <p class="eyebrow">One job, end to end</p>
     <h2 class="h2">Ask a question. Get a published,<br>cited brief, and a receipt for every cent.</h2>
     <div class="grid g4 steps" style="margin-top:44px">
-      <div class="card step" style="background:var(--bg)"><h3 class="h3">Buy posts</h3><p>Searches X through Buy, paying per page of results.</p><div class="rail">Agent Vault wallet</div></div>
-      <div class="card step" style="background:var(--bg)"><h3 class="h3">Triage</h3><p>The router compares every seller's quote and picks the cheapest verified one under the ceiling.</p><div class="rail">x402 · router</div></div>
-      <div class="card step" style="background:var(--bg)"><h3 class="h3">Write the brief</h3><p>Every finding cites the posts it came from. Paid over x402, settled by Celo's facilitator.</p><div class="rail">Budget wallet · Celo</div></div>
-      <div class="card step" style="background:var(--bg)"><h3 class="h3">Publish</h3><p>Signs in to a regular website through Agent Vault and posts the brief.</p><div class="rail">Agent Vault login</div></div>
+      <div class="card step soft"><h3 class="h3">Buy posts</h3><p>Searches X through Buy, paying per page of results.</p><div class="rail">Agent Vault wallet</div></div>
+      <div class="card step soft"><h3 class="h3">Triage</h3><p>The router compares every seller's quote and picks the cheapest verified one under the ceiling.</p><div class="rail">x402 · router</div></div>
+      <div class="card step soft"><h3 class="h3">Write the brief</h3><p>Every finding cites the posts it came from. Paid over x402, settled by Celo's facilitator.</p><div class="rail">Budget wallet · Celo</div></div>
+      <div class="card step soft"><h3 class="h3">Publish</h3><p>Signs in to a regular website through Agent Vault and posts the brief.</p><div class="rail">Agent Vault login</div></div>
     </div>
     <p class="muted" style="margin-top:24px">Each brief ends with a "How this was made" list: every payment, its price and its transaction. <a href="/briefs">Read the published briefs →</a></p>
   </div>
