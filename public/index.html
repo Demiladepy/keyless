@@ -8,11 +8,13 @@
 <link rel="icon" href="/assets/logo.svg">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-.hero{padding:96px 0 72px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-200px -200px auto auto;width:720px;height:720px;background:radial-gradient(circle,rgba(252,255,82,.10),transparent 62%);pointer-events:none}
-.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
-.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.tag{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.hero{padding:104px 0 72px;position:relative;text-align:center}
+.hero .lead{margin-left:auto;margin-right:auto}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:36px;justify-content:center}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;justify-content:center}
+.tag{font-size:13px;padding:6px 12px;border-radius:var(--r-pill);background:var(--panel2);color:var(--ink2)}
+.hero .h1{max-width:900px;margin:0 auto}
+.hero .s1{top:96px;left:9%}.hero .s2{top:210px;right:11%}.hero .s3{top:40px;right:26%}
 
 /* flow */
 .flow{margin-top:64px;display:grid;grid-template-columns:1fr 56px 1fr 56px 1fr 56px 1.1fr;grid-template-rows:auto auto;gap:14px 0;align-items:center}
@@ -73,8 +75,9 @@
 <div id="nav"></div>
 
 <header class="hero">
+  <span class="sparkle lg s1"></span><span class="sparkle s2"></span><span class="sparkle sm s3"></span>
   <div class="wrap">
-    <div class="tags"><span class="tag">x402 on Celo</span><span class="tag">Agent Vault</span><span class="tag">ERC-8004 identity</span><span class="tag">ERC-8021 attribution</span></div>
+    <div class="tags"><span class="tag">x402 on Celo</span><span class="tag">Agent Vault</span><span class="tag">Self Agent ID</span><span class="tag">ERC-8004 identity</span><span class="tag">ERC-8021 attribution</span></div>
     <h1 class="h1">Your agent pays its way.<br><span class="hl">It never holds the keys.</span></h1>
     <p class="lead">Keyless is a research agent that buys data and compute over x402 on Celo, signs in to a real website through Agent Vault, and publishes a cited brief. It never touches a password, a card number or a private key. Then we attack it live to prove it.</p>
     <div class="ctas">
