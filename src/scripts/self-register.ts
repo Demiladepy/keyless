@@ -3,6 +3,7 @@
 // passport, which binds a fresh agent key to proof that a real human stands behind it. Nothing about the
 // passport is disclosed beyond that. The agent key is written straight into .env, never printed.
 //   npm run self-register              register (or resume if SELF_AGENT_PRIVATE_KEY is set: shows status)
+import "dotenv/config";
 import { requestRegistration } from "@selfxyz/agent-sdk";
 import { envFileExists, envFileGet, envFileSet } from "../lib/envfile.js";
 import { SELF_NETWORK, selfAgent } from "../lib/selfAgent.js";
