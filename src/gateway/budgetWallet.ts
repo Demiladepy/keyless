@@ -10,6 +10,7 @@ import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
 import type { Hex } from "viem";
 import { CELO, TOKENS, env, envNum } from "../lib/config.js";
+import { selfSignedFetch } from "../lib/selfAgent.js";
 
 type Approval = { payTo: string; maxAtomic: bigint; expires: number };
 const approvals = new Map<string, Approval>(); // key: resource URL
@@ -40,7 +41,7 @@ export function budgetWallet() {
       if (r.payTo.toLowerCase() !== a.payTo) return { abort: true, reason: `payTo ${r.payTo} differs from the approved seller` };
       if (BigInt(r.amount) > a.maxAtomic) return { abort: true, reason: `amount ${r.amount} is above the approved ${a.maxAtomic}` };
     });
-  cached = { fetchPaid: wrapFetchWithPayment(fetch, client) as typeof fetch, address: account.address };
+  cached = { fetchPaid: wrapFetchWithPayment(selfSignedFetch(), client) as typeof fetch, address: account.address };
   return cached;
 }
 

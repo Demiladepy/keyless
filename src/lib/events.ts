@@ -4,7 +4,7 @@
 import { appendFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { EventEmitter } from "node:events";
 
-export type EnforcedBy = "agent-vault" | "onchain-balance" | "keyless-router" | "keyless-gateway" | "seller";
+export type EnforcedBy = "agent-vault" | "onchain-balance" | "keyless-router" | "keyless-gateway" | "seller" | "self-agent-id" | "watchdog";
 
 export type KeylessEvent = {
   id: number;

@@ -1,6 +1,7 @@
 // The router: for each thing the job needs, get a quote from every source, normalise to
 // cost per result, refuse anything over the per-result ceiling or from an unverified seller,
 // pay the cheapest eligible source on its rail, and log why.
+import { selfAgent } from "../lib/selfAgent.js";
 import { randomUUID } from "node:crypto";
 import { emit } from "../lib/events.js";
 import { quote, type Offer } from "../lib/x402quote.js";
@@ -43,7 +44,7 @@ async function assess(source: Source, req: any): Promise<Assessed> {
   if (costPerResult > ceiling) {
     return { source, offer, costPerResult, eligible: false, reason: `$${costPerResult.toFixed(5)} per result is over the $${ceiling} ceiling for ${source.capability}` };
   }
-  if (offer.needsSelfProof) return { source, offer, costPerResult, eligible: false, reason: "asks for a Self proof this agent cannot send" };
+  if (offer.needsSelfProof && !selfAgent()) return { source, offer, costPerResult, eligible: false, reason: "asks for a Self proof; this agent has no Self Agent ID yet" };
 
   if (source.marketplace === "buy") {
     return { source, offer, costPerResult, eligible: true, reason: "Buy route: paid by the Agent Vault wallet under its agent card limits and seller approval" };

@@ -1,6 +1,7 @@
 // Read an x402 price without paying: send the request, stop at the 402, decode the offers.
 // Handles v2 (PAYMENT-REQUIRED header, base64 JSON) and v1 (JSON body with accepts[]).
 import { TOKENS } from "./config.js";
+import { selfSignedFetch } from "./selfAgent.js";
 
 export type Offer = {
   x402Version: number;
@@ -47,7 +48,7 @@ export function offersFrom(body: any): Offer[] {
 }
 
 export async function quote(url: string, init: RequestInit = {}): Promise<Quote> {
-  const res = await fetch(url, init);
+  const res = await selfSignedFetch()(url, init);
   if (res.status !== 402) {
     return { url, status: res.status, offers: [], raw: null, error: `expected 402, got ${res.status}` };
   }

@@ -15,6 +15,7 @@ import { CELO, FACILITATOR_URL, PORTS, TOKENS, env, envNum } from "../lib/config
 import { writeBrief, triage } from "./compute.js";
 import { decoyRouter } from "./decoys.js";
 import { publicFeed } from "../lib/publicFeed.js";
+import { selfGate } from "../lib/selfAgent.js";
 import { waitlist } from "../lib/waitlist.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,7 +88,8 @@ server.onSettleFailure(async (ctx) => {
 });
 
 const app = express();
-app.use(express.json({ limit: "256kb" }));
+// Keep the raw body: Self Agent ID signatures cover the exact bytes.
+app.use(express.json({ limit: "256kb", verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
 
 // Free, unpaid endpoints first.
 app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -113,6 +115,10 @@ app.use(["/v1", "/rogue"], (_req, res, next) => {
   if (served >= MAX_PER_DAY) return res.status(503).json({ error: "daily capacity reached; nothing was charged" });
   next();
 });
+
+// Self Agent ID gate (SELF_AGENT_GATE=1): only human-backed agents reach the 402, one quota per human.
+const gate = selfGate();
+if (gate.length) app.use("/v1", ...gate);
 
 app.use(paymentMiddleware(routes, server));
 
