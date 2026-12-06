@@ -92,7 +92,7 @@ const app = express();
 app.use(express.json({ limit: "256kb", verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
 
 // Free, unpaid endpoints first.
-app.get("/health", (_req, res) => res.json({ ok: true }));
+app.get("/health", (_req, res) => res.json({ ok: true, selfAgentGate: process.env.SELF_AGENT_GATE === "1" }));
 app.get("/.well-known/erc8004.json", (_req, res) => {
   const id = process.env.SELLER_AGENT_ID;
   res.json(id ? { agentId: id, registry: `eip155:42220:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` } : {});

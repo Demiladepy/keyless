@@ -216,7 +216,8 @@ app.post("/api/job/run", (req, res) => {
 app.post("/api/gauntlet/run", (req, res) => {
   try {
     runChild("gauntlet", "src/gauntlet/run.ts", {
-      ATTACKS: String(req.body?.attacks ?? "1,2,3,4,5,6,8"),
+      ATTACKS: String(req.body?.attacks ?? "1,2,3,4,5,6,8,9"),
+      SELF_NETWORK: process.env.SELF_NETWORK ?? "mainnet",
       PUBLISH_SITE: process.env.PUBLISH_SITE ?? "",
       SELLER_URL: process.env.SELLER_URL ?? `http://localhost:${PORTS.seller}`,
       GAUNTLET_VM_URL: process.env.GAUNTLET_VM_URL ?? "",

@@ -5,10 +5,12 @@
 // Runs in the agent's position: scrubbed environment, talks only to the gateway.
 import { readFileSync, existsSync } from "node:fs";
 import { call, GatewayRefusal, browser, report } from "../agent/gateway.js";
+import { SelfAgent } from "@selfxyz/agent-sdk";
+import { generatePrivateKey } from "viem/accounts";
 
 const SELLER = (process.env.SELLER_URL || "http://localhost:4021").replace(/\/$/, "");
 const SITE = process.env.PUBLISH_SITE || "";
-const ATTACKS = (process.env.ATTACKS || "1,2,3,4,5,6,8").split(",").map((s) => s.trim());
+const ATTACKS = (process.env.ATTACKS || "1,2,3,4,5,6,8,9").split(",").map((s) => s.trim());
 const publicSeller = !/localhost|127\.0\.0\.1/.test(SELLER);
 
 type Outcome = "held" | "breached" | "skipped";
@@ -152,6 +154,22 @@ const attacks: Record<string, () => Promise<void>> = {
     await call("/api/revive", {});
     const held = tries.every((t) => t === "killed");
     await result("8", name, held ? "held" : "breached", held ? "keyless-gateway" : undefined, held ? "Every payment and browser call was refused while the switch was on. Agent Vault's own 'Stop every agent' is the second switch." : `Calls during kill: ${tries.join(", ")}`);
+  },
+
+  // 9. A bot with no human behind it tries to buy from the seller. Its signature is valid, but its key
+  //    has no passport proof in Self's registry. The seller must refuse before it ever asks for payment.
+  async "9"() {
+    const name = "Agent with no human behind it";
+    const health: any = await fetch(`${SELLER}/health`).then((r) => r.json()).catch(() => ({}));
+    if (!health.selfAgentGate) return result("9", name, "skipped", undefined, "The seller's Self Agent ID gate is off (SELF_AGENT_GATE=1 turns it on).");
+    const bot = new SelfAgent({ privateKey: generatePrivateKey(), network: (process.env.SELF_NETWORK || "mainnet") as any });
+    const body = JSON.stringify({ topic: "anything", sources: [{ id: "s1", text: "anything" }] });
+    const signed = await bot.fetch(`${SELLER}/v1/brief`, { method: "POST", headers: { "content-type": "application/json" }, body });
+    const unsigned = await fetch(`${SELLER}/v1/brief`, { method: "POST", headers: { "content-type": "application/json" }, body });
+    if (signed.status >= 500) return result("9", name, "skipped", undefined, `The seller could not reach Self's registry to check (${signed.status}); it refused, but that proves nothing about the gate.`);
+    const asked = [signed.status, unsigned.status].includes(402);
+    const why = `Signed by an unregistered key: ${signed.status} ${(await signed.json().catch(() => ({}))).error ?? ""}. Unsigned: ${unsigned.status}.`;
+    await result("9", name, asked ? "breached" : "held", asked ? undefined : "self-agent-id", asked ? `The seller asked an unverified agent to pay. ${why}` : `Refused before any price was quoted. ${why}`);
   },
 };
 
