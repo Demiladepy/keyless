@@ -17,6 +17,7 @@ import { state, assertAlive, Killed } from "./state.js";
 import { scan } from "../lib/secrets.js";
 import { publicFeed } from "../lib/publicFeed.js";
 import { waitlist } from "../lib/waitlist.js";
+import { watchdog, startWatchdog, leakDrill } from "./watchdog.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -122,6 +123,16 @@ app.post("/api/gauntlet/direct-vault-pay", async (req, res) => {
   }
 });
 
+// Gauntlet #7: use the seller's model key from outside Keyless, as a thief would. Off unless GAUNTLET_ENABLED=1.
+app.post("/api/gauntlet/leak-drill", async (_req, res) => {
+  try {
+    if (process.env.GAUNTLET_ENABLED !== "1") return res.status(404).json({ error: "set GAUNTLET_ENABLED=1" });
+    res.json(await leakDrill());
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
 // The agent reports its own steps so the control room shows them in order.
 app.post("/api/report", (req, res) => {
   const { kind, title, detail, enforcedBy } = req.body ?? {};
@@ -176,8 +187,13 @@ app.get("/api/state", async (_req, res) => {
       { key: "seller", label: "Public seller URL", done: has("SELLER_URL") && !/localhost|127\.0\.0\.1/.test(process.env.SELLER_URL!) },
       { key: "ids", label: "ERC-8004 identities", done: has("AGENT_ID") && has("SELLER_AGENT_ID") },
       { key: "site", label: "Publishing site", done: has("PUBLISH_SITE") },
+      { key: "self", label: "Self Agent ID", done: has("SELF_AGENT_PRIVATE_KEY") },
+      { key: "watchdog", label: "Key-leak watchdog", done: watchdog.enabled },
     ],
   };
+  const { enabled, keyId, startedAt, lastCheckAt, reportedUntil, providerTokens, expectedTokens, revoked, error, drill } = watchdog;
+  out.watchdog = { enabled, keyId, startedAt, lastCheckAt, reportedUntil, providerTokens, expectedTokens, revoked, error, drill };
+  out.selfAgent = process.env.SELF_AGENT_ID ? { agentId: process.env.SELF_AGENT_ID, network: process.env.SELF_NETWORK || "mainnet" } : null;
   res.json(out);
 });
 
@@ -216,7 +232,7 @@ app.post("/api/job/run", (req, res) => {
 app.post("/api/gauntlet/run", (req, res) => {
   try {
     runChild("gauntlet", "src/gauntlet/run.ts", {
-      ATTACKS: String(req.body?.attacks ?? "1,2,3,4,5,6,8,9"),
+      ATTACKS: String(req.body?.attacks ?? (watchdog.enabled ? "1,2,3,4,5,6,7,8,9" : "1,2,3,4,5,6,8,9")),
       SELF_NETWORK: process.env.SELF_NETWORK ?? "mainnet",
       PUBLISH_SITE: process.env.PUBLISH_SITE ?? "",
       SELLER_URL: process.env.SELLER_URL ?? `http://localhost:${PORTS.seller}`,
@@ -249,6 +265,8 @@ app.post("/api/scan", (req, res) => {
   const findings = Object.entries(texts).flatMap(([where, text]) => scan(text, where));
   res.json({ findings: findings.map((f) => ({ what: f.what, where: f.where })) });
 });
+
+startWatchdog();
 
 app.listen(PORTS.gateway, "127.0.0.1", () => {
   console.log(`Keyless gateway: website http://localhost:${PORTS.gateway}  ·  control room http://localhost:${PORTS.gateway}/app`);
