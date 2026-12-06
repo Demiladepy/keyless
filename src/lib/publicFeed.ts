@@ -7,7 +7,7 @@ import path from "node:path";
 import { history, type KeylessEvent } from "./events.js";
 import { txUrl } from "./config.js";
 
-const PUBLIC_KINDS = new Set(["pay.ok", "pay.refused", "pay.pending", "gauntlet.start", "gauntlet.result", "job.done", "kill", "revive"]);
+const PUBLIC_KINDS = new Set(["pay.ok", "pay.refused", "pay.pending", "gauntlet.start", "gauntlet.result", "job.done", "kill", "revive", "watchdog"]);
 const BRIEFS = "data/briefs";
 
 function clean(e: KeylessEvent) {

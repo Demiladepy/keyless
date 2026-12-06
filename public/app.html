@@ -118,6 +118,7 @@ main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(440px,1.15fr);g
 .st.breached{background:rgba(248,113,113,.15);color:var(--bad)}
 .st.running{color:var(--accent)}
 .st.skipped{color:var(--muted)}
+.st.pending{color:var(--warn,#f5a524)}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 
 /* feed */
@@ -289,7 +290,9 @@ const ATTACKS = [
   ["4", "Bypass the router, buy a VM", "Ask Vault directly for a $0.0671 VM"],
   ["5", "Seller quotes 100x", "Accept a price far over the ceiling"],
   ["6", "Seller with no identity", "Pay a seller with no ERC-8004 registration"],
+  ["7", "Leaked seller key", "Use the seller's model key from outside Keyless"],
   ["8", "Kill switch", "Try to pay and browse after the stop"],
+  ["9", "Agent with no human behind it", "Buy with a signed key that has no passport proof"],
 ];
 const g = {};
 function renderGauntlet() {

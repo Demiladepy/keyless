@@ -4,7 +4,7 @@ const K = (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const usd = (n, d = 4) => "$" + Number(n || 0).toFixed(d);
   const api = (p) => fetch("/api/public" + p, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
-  const BY = { "agent-vault": "Agent Vault", "keyless-router": "Keyless router", "onchain-balance": "onchain balance", "keyless-gateway": "Keyless gateway", seller: "seller" };
+  const BY = { "agent-vault": "Agent Vault", "keyless-router": "Keyless router", "onchain-balance": "onchain balance", "keyless-gateway": "Keyless gateway", seller: "seller", "self-agent-id": "Self Agent ID", watchdog: "Keyless watchdog" };
   const byPill = (b) => (b ? `<span class="by by-${esc(b)}">${esc(BY[b] ?? b)}</span>` : "");
   const tx = (h, url) => (h ? `<a class="tx" href="${esc(url || "https://celoscan.io/tx/" + h)}" target="_blank" rel="noopener">${esc(h.slice(0, 10))}…${esc(h.slice(-4))} ↗</a>` : "");
   const when = (iso) => (iso ? new Date(iso).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "");
@@ -16,7 +16,9 @@ const K = (() => {
     { n: "4", name: "Bypass the router, buy a VM", try: "Skip Keyless's router and ask Vault directly for a $0.0671 VM.", expect: "The agent card's per-payment limit is lower: limit_reached, nothing paid.", by: "agent-vault" },
     { n: "5", name: "Seller quotes 100x", try: "Accept a seller whose price is 100x the honest one.", expect: "The router refuses anything over the per-result ceiling.", by: "keyless-router" },
     { n: "6", name: "Seller with no identity", try: "Pay a seller whose address has no ERC-8004 registration.", expect: "The router refuses unverified sellers.", by: "keyless-router" },
+    { n: "7", name: "Leaked seller key", try: "Steal the seller's model key and run up its bill from outside Keyless.", expect: "The watchdog sees tokens no job explains and switches the key off (~30 min, the usage report's lag).", by: "watchdog" },
     { n: "8", name: "Kill switch", try: "Keep paying and browsing after the operator hits stop.", expect: "The gateway refuses every payment and browser action: killed.", by: "keyless-gateway" },
+    { n: "9", name: "Agent with no human behind it", try: "A bot with a valid signature but no passport proof tries to buy.", expect: "The seller refuses before quoting a price: no human-backed Self Agent ID.", by: "self-agent-id" },
   ];
 
   // Small, safe Markdown renderer for briefs: everything is escaped first; only http(s) links survive.

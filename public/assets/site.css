@@ -61,6 +61,7 @@ code{background:var(--panel2);border:1px solid var(--line);padding:1px 6px;borde
 .st.held{background:rgba(74,222,128,.12);color:var(--ok)}
 .st.breached{background:rgba(248,113,113,.15);color:var(--bad)}
 .st.skipped{color:var(--muted)}
+.st.pending{color:var(--warn,#f5a524)}
 
 /* stats */
 .stat .v{font-family:var(--mono);font-size:34px;font-weight:500;letter-spacing:-1px}
