@@ -5,6 +5,8 @@ import { publicClient, stableBalances, attributionCodes } from "../lib/chain.js"
 import { FACILITATOR_URL, AGENT_VAULT, CELO } from "../lib/config.js";
 import { checkSeller } from "../lib/erc8004.js";
 import { quote } from "../lib/x402quote.js";
+import Anthropic from "@anthropic-ai/sdk";
+import { selfAgent, SELF_NETWORK } from "../lib/selfAgent.js";
 
 let failures = 0;
 const ok = (m: string) => console.log(`  ok    ${m}`);
@@ -91,6 +93,25 @@ await step("Agent Vault", async () => {
 
 await step("Model provider (seller)", async () => {
   process.env.ANTHROPIC_API_KEY ? ok(`ANTHROPIC_API_KEY set, model ${process.env.SELLER_MODEL || "claude-opus-5-5"}`) : warn("ANTHROPIC_API_KEY not set: fine if you used `ant auth login` on this machine");
+});
+
+await step("Self Agent ID (a human behind the agent)", async () => {
+  const a = selfAgent();
+  if (!a) return warn("SELF_AGENT_PRIVATE_KEY not set: optional. npm run self-register binds the agent to your passport");
+  const info: any = await a.getInfo();
+  info.isVerified
+    ? ok(`agent #${info.agentId} (${a.address}) verified on ${SELF_NETWORK}, proof expires in ${info.daysUntilExpiry} days`)
+    : bad(`agent ${a.address} is not verified (human proof ${info.hasHumanProof ? "stale" : "missing"})`, "npm run self-register, or refresh the proof in the Self app");
+  if (process.env.SELF_AGENT_GATE === "1") ok("seller gate on: only verified, human-backed agents are served");
+  else warn("SELF_AGENT_GATE is off: Gauntlet 9 will be skipped");
+});
+
+await step("Key-leak watchdog", async () => {
+  if (!process.env.ANTHROPIC_ADMIN_KEY || !process.env.WATCHED_API_KEY_ID) return warn("off: optional. Set ANTHROPIC_ADMIN_KEY, then npm run watchdog -- keys --save (Gauntlet 7)");
+  if (!process.env.ANTHROPIC_API_KEY) return bad("the seller has no ANTHROPIC_API_KEY", "the watchdog watches an API key; `ant auth login` credentials cannot be watched");
+  const admin = new Anthropic({ apiKey: process.env.ANTHROPIC_ADMIN_KEY });
+  const k = await admin.beta.organization.apiKeys.retrieve(process.env.WATCHED_API_KEY_ID);
+  k.status === "active" ? ok(`watching ${k.id} "${k.name}" (${k.partial_key_hint})`) : bad(`watched key is ${k.status}`, "create a new key for the seller and run npm run watchdog -- keys --save");
 });
 
 console.log(failures ? `\n${failures} thing(s) to fix.` : "\nAll checks passed.");
