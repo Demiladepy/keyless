@@ -1,0 +1,16 @@
+{
+  "name": "Write.as",
+  "loginUrl": "https://write.as/login",
+  "identifier": { "selector": "input[name=alias]", "token": "username" },
+  "twoStepLogin": false,
+  "password": { "selector": "input[name=pass]" },
+  "submitSelector": "#btn-login",
+  "signedInSelector": "a[href*=logout]",
+  "newPostUrl": "https://write.as/new",
+  "bodySelector": "#writer",
+  "beforePublish": ["#publish-to", "#target li.target:not(#anonymous) a"],
+  "publishSelector": "#publish",
+  "publishedSelector": "#post-body",
+  "verified": false,
+  "_notes": "Selectors read from write.as/login and write.as/new on 6 Dec 2026. Write.as takes the title from the brief's first '# heading', so there is no title field. The publish button enables once the editor has text. beforePublish opens the 'Publish to' menu and picks your blog instead of Anonymous; if that fails the post still publishes (anonymously). signedInSelector and publishedSelector are best guesses until the first live run: set verified to true once it works."
+}

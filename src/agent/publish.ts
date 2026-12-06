@@ -19,6 +19,7 @@ export type SiteAdapter = {
   newPostUrl: string;
   titleSelector?: string;
   bodySelector: string;
+  beforePublish?: string[]; // optional clicks before publishing (e.g. choose the blog); best-effort
   publishSelector: string;
   publishedSelector?: string; // digit-free CSS/text that confirms the post went live
   verified: boolean; // set true once you have run it end to end
@@ -60,9 +61,8 @@ export async function publish(site: SiteAdapter, title: string, body: string) {
       await browser.handoff(s);
     }
 
-    const signedIn = site.signedInSelector
-      ? await browser.wait(s, site.signedInSelector, 30000).then(() => true, () => false)
-      : !!(await browser.observe(s))?.accountControl;
+    let signedIn = site.signedInSelector ? await browser.wait(s, site.signedInSelector, 30000).then(() => true, () => false) : false;
+    if (!signedIn) signedIn = !!(await browser.observe(s).catch(() => undefined))?.accountControl;
     if (!signedIn) throw new Error(`Could not confirm the sign-in to ${site.name}. Check the Agent Vault activity log.`);
     await report(`Signed in to ${site.name}`);
 
@@ -73,6 +73,9 @@ export async function publish(site: SiteAdapter, title: string, body: string) {
     }
     await browser.wait(s, site.bodySelector);
     await browser.fill(s, site.bodySelector, body);
+    for (const sel of site.beforePublish ?? []) {
+      await browser.click(s, sel).catch(() => report(`Optional step skipped on ${site.name}: ${sel}`));
+    }
     await browser.click(s, site.publishSelector);
     const published = site.publishedSelector ? await browser.wait(s, site.publishedSelector, 30000).then(() => true, () => false) : true;
     await report(published ? `Published the brief on ${site.name}` : `Clicked publish on ${site.name}; could not confirm it went live`);

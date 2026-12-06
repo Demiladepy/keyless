@@ -179,8 +179,15 @@
 <section class="section" style="padding-top:0">
   <div class="wrap">
     <div class="cta">
-      <h2 class="h2">Give your agent a budget,<br>not your keys.</h2>
-      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn primary" href="/how">How it works</a><a class="btn" href="https://github.com/Demiladepy/keyless" target="_blank" rel="noopener">Run it yourself</a></div>
+      <h2 class="h2">Give your agent a budget, not your keys.</h2>
+      <div style="flex:1;min-width:300px">
+        <form id="wl" style="display:flex;gap:8px">
+          <input id="wlemail" type="email" required placeholder="you@company.com" aria-label="Email" style="flex:1;min-width:0;font:inherit;background:var(--bg);border:1px solid var(--line2);color:var(--text);padding:12px 14px;border-radius:12px;outline:none">
+          <button class="btn primary" type="submit">Join the waitlist</button>
+        </form>
+        <p class="muted" id="wlmsg" style="font-size:13.5px;margin:10px 0 0">For teams whose agents pay for APIs, data or compute. We only use your email to tell you when Keyless opens.</p>
+        <p style="margin:14px 0 0;font-size:14px"><a href="/how" class="muted">How it works</a> · <a href="https://github.com/Demiladepy/keyless" target="_blank" rel="noopener" class="muted">Run it yourself</a></p>
+      </div>
     </div>
   </div>
 </section>
@@ -188,6 +195,17 @@
 <div id="foot"></div>
 <script src="/assets/site.js"></script>
 <script>
+document.getElementById("wl").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const msg = document.getElementById("wlmsg");
+  try {
+    const r = await fetch("/api/waitlist", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: document.getElementById("wlemail").value }) });
+    const j = await r.json().catch(() => ({}));
+    msg.textContent = r.ok ? "You're on the list. We'll write when Keyless opens." : j.error || "Couldn't add you just now. Please try again.";
+    msg.style.color = r.ok ? "var(--ok)" : "var(--bad)";
+    if (r.ok) ev.target.reset();
+  } catch { msg.textContent = "Couldn't reach the server. Please try again."; msg.style.color = "var(--bad)"; }
+};
 (async () => {
   let s = null;
   try { s = await K.api("/summary"); } catch {}

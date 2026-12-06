@@ -15,6 +15,7 @@ import { CELO, FACILITATOR_URL, PORTS, TOKENS, env, envNum } from "../lib/config
 import { writeBrief, triage } from "./compute.js";
 import { decoyRouter } from "./decoys.js";
 import { publicFeed } from "../lib/publicFeed.js";
+import { waitlist } from "../lib/waitlist.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -97,6 +98,7 @@ app.get("/.well-known/erc8004.json", (_req, res) => {
 app.use("/decoy", decoyRouter);
 // The public website and its read-only proof feed. Free routes: x402 only guards the paid ones below.
 app.use("/api/public", publicFeed());
+app.use("/api/waitlist", waitlist());
 app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public"), { extensions: ["html"] }));
 
 // A daily ceiling on provider spend that sits in front of the provider key.

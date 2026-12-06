@@ -100,11 +100,16 @@ npm run doctor      # spends nothing; lists everything left to fix
 | `npm run gateway` | gateway and control room on :4020 |
 | `npm run seller` | x402 seller and attacker decoys on :4021 |
 | `npm run doctor` | checks every dependency; spends nothing |
+| `npm run new-wallet -- budget\|seller\|rogue` | creates a wallet and writes its key straight into `.env`; prints only the address |
+| `npm run send -- <vault\|seller\|0x…> <amount> [USDC\|USDT\|CELO]` | moves funds between your own wallets (tagged); `PAY_GAS_IN_USDC=1` needs no CELO |
+| `npm run try -- "question" notes.txt` | for friends: pay the public seller from **their own** wallet and get a brief |
 | `npm run register -- agent\|seller` | ERC-8004 registration (tagged transactions) |
 | `npm run check-tags -- <hash>…` | verifies the ERC-8021 attribution tag |
 | `npm run scan` | asks for the real card number and password (hidden input, kept in memory only) and checks every file in `data/` for them |
 | `npm run usage` | writes `docs/USAGE.md`: every paid call with a celoscan link, every job, every Gauntlet result |
 | `npm run typecheck` | `tsc` |
+
+Submission checklist, demo script, X post draft and the named-user measurements: [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
 ## Demo (about 3 minutes)
 
