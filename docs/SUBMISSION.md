@@ -28,7 +28,9 @@ Also required for every track:
 >
 > The agent holds nothing worth stealing. It runs with an empty environment and only ever sees Agent Vault's mock tokens. Its spending has two hard caps outside our code: Vault's agent card limits, and a budget wallet holding only the x402 budget.
 >
-> What we built on top: **the Gauntlet**, seven real attacks against the live agent, each assuming the prompt injection already worked, each labelled with the layer that stopped it; **the control room**, with both spending rails, every attempt and a kill switch; and **a router** that pays only sellers with an ERC-8004 identity, under a per-result price ceiling.
+> What we built on top: **the Gauntlet**, nine real attacks against the live agent, each assuming the prompt injection already worked, each labelled with the layer that stopped it; **the control room**, with both spending rails, every attempt and a kill switch; and **a router** that pays only sellers with an ERC-8004 identity, under a per-result price ceiling.
+>
+> Two more guards: the agent is registered on **Self Agent ID**, so every request it signs proves a passport-verified human stands behind it, and our seller refuses agents without one before quoting a price; and a **watchdog** compares Anthropic's usage report for the seller's model key with the seller's own log, and switches the key off when someone else is using it (about 30 minutes after a leak starts, the report's lag).
 >
 > Named user: Demilade, for real research briefs. Measured before and after below.
 
@@ -80,7 +82,7 @@ Send them this:
 >
 > It pays the Keyless seller at most $0.10 over x402 and prints the brief and the transaction link. The key stays on your machine.
 
-## 7. Not built (Could tier)
+## 7. Built late, and their limits
 
-- **Watchdog auto-revoke** (Gauntlet #7): needs a compute provider that allows password sign-in through Vault and key revocation from its dashboard.
-- **Self Agent ID gate** on the seller: possible with a Nigerian e-passport, but left out to keep the main track solid.
+- **Self Agent ID** (Gauntlet #9): needs the account holder to scan a QR once with the Self app and a passport (`npm run self-register`). Evidence: agent ID `[id]` and a #9 HELD row.
+- **Watchdog auto-revoke** (Gauntlet #7): needs an Anthropic Admin API key and the seller on `ANTHROPIC_API_KEY`. Detection takes about 30 minutes because the usage report lags; the drill costs a few cents and leaves the seller needing a new key. Evidence: the #7 row with minutes-to-detect `[n]`.
