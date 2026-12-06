@@ -61,18 +61,20 @@
 @media (max-width:760px){.layer{grid-template-columns:1fr}}
 
 /* gauntlet preview */
-.gp{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:36px}
-.gp .a{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:40px}
+.gp .a{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:20px;display:flex;flex-direction:column;gap:10px}
 .gp .a .top{display:flex;justify-content:space-between;align-items:center}
-.gp .a .n{font-family:var(--mono);color:var(--dim);font-size:13px}
-.gp .a .nm{font-weight:650}
-.gp .a .by{align-self:flex-start}
+.gp .a .n{font-family:var(--serif);font-weight:300;font-size:28px;line-height:1;color:var(--faint)}
+.gp .a .nm{font-weight:500;letter-spacing:-.03em}
+.gp .a .by{align-self:flex-start;margin-top:auto}
 
-.cta{background:linear-gradient(135deg,#15180f,#111418);border:1px solid rgba(252,255,82,.25);border-radius:24px;padding:56px;display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.cta{background:var(--tint);border-radius:var(--r-card);padding:64px 56px;display:flex;align-items:center;gap:40px;flex-wrap:wrap;position:relative;overflow:hidden}
 .cta .h2{flex:1;min-width:280px}
-.built{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.built span{padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:600;font-size:14.5px}
-.built span small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.cta .sparkle{right:28px;top:24px}
+.cta input{flex:1;min-width:0;border-color:transparent}
+.built{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.built span{padding:12px 18px;border:1px solid var(--line);border-radius:var(--r-card);background:#fff;font-weight:500;font-size:14.5px;letter-spacing:-.02em}
+.built span small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -152,7 +154,7 @@
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
       <div><p class="eyebrow">The Gauntlet</p><h2 class="h2">We attack it. Live.</h2>
-      <p class="lead">Seven real attacks against the running agent. Each one assumes the prompt injection already worked: the attacker has the agent.</p></div>
+      <p class="lead">Nine real attacks against the running agent. Each one assumes the prompt injection already worked: the attacker has the agent.</p></div>
       <a class="btn" href="/gauntlet">How each attack works →</a>
     </div>
     <div class="gp" id="gp"></div>
@@ -160,7 +162,7 @@
   </div>
 </section>
 
-<section class="section" style="background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+<section class="section">
   <div class="wrap">
     <p class="eyebrow">Proof</p>
     <h2 class="h2">Every number here links to a transaction.</h2>
@@ -179,6 +181,7 @@
       <span>x402<small>Celo's native facilitator</small></span>
       <span>Agent Vault<small>logins, card, wallet</small></span>
       <span>Buy<small>pay-per-call data</small></span>
+      <span>Self Agent ID<small>a human behind the agent</small></span>
       <span>ERC-8004<small>agent &amp; seller identity</small></span>
       <span>ERC-8021<small>attribution on every tx</small></span>
     </div>
@@ -188,13 +191,14 @@
 <section class="section" style="padding-top:0">
   <div class="wrap">
     <div class="cta">
+      <span class="sparkle lg"></span>
       <h2 class="h2">Give your agent a budget, not your keys.</h2>
       <div style="flex:1;min-width:300px">
         <form id="wl" style="display:flex;gap:8px">
-          <input id="wlemail" type="email" required placeholder="you@company.com" aria-label="Email" style="flex:1;min-width:0;font:inherit;background:var(--bg);border:1px solid var(--line2);color:var(--text);padding:12px 14px;border-radius:12px;outline:none">
+          <input id="wlemail" type="email" required placeholder="you@company.com" aria-label="Email">
           <button class="btn primary" type="submit">Join the waitlist</button>
         </form>
-        <p class="muted" id="wlmsg" style="font-size:13.5px;margin:10px 0 0">For teams whose agents pay for APIs, data or compute. We only use your email to tell you when Keyless opens.</p>
+        <p id="wlmsg" style="font-size:13.5px;margin:12px 0 0;color:var(--ink2)">For teams whose agents pay for APIs, data or compute. We only use your email to tell you when Keyless opens.</p>
         <p style="margin:14px 0 0;font-size:14px"><a href="/how" class="muted">How it works</a> · <a href="https://github.com/Demiladepy/keyless" target="_blank" rel="noopener" class="muted">Run it yourself</a></p>
       </div>
     </div>
@@ -226,7 +230,7 @@ document.getElementById("wl").onsubmit = async (ev) => {
   }).join("");
   const held = Object.values(res).filter((r) => r.detail?.outcome === "held").length, ran = Object.values(res).filter((r) => /held|breached/.test(r.detail?.outcome)).length;
   document.getElementById("gpnote").textContent = s?.gauntlet?.at ? `Latest run ${K.when(s.gauntlet.at)}: ${held} of ${ran} held.` : "No Gauntlet run recorded yet. Results appear here after the first live run. Pills show the layer expected to hold each attack.";
-  const stat = (v, l) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const stat = (v, l) => `<div class="card stat soft"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   document.getElementById("stats").innerHTML = s && s.paidCalls
     ? stat(s.paidCalls, "paid calls") + stat(K.usd(s.usd.total), "settled onchain") + stat(s.refusals, "payments refused") + stat(s.published, "briefs published")
     : stat("—", "paid calls") + stat("—", "settled onchain") + stat("—", "payments refused") + stat("—", "briefs published");
