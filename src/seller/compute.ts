@@ -1,5 +1,6 @@
 // The compute the seller sells. The provider key stays in this process; buyers never see it.
 import Anthropic from "@anthropic-ai/sdk";
+import { appendFileSync, mkdirSync } from "node:fs";
 
 const MODEL = process.env.SELLER_MODEL || "claude-opus-5-5";
 const client = new Anthropic(); // ANTHROPIC_API_KEY or an `ant auth login` profile
@@ -37,6 +38,13 @@ const briefSchema = {
   },
 } as const;
 
+// Every call the seller makes is logged with its token usage. The watchdog compares this against
+// Anthropic's own usage report for the seller's key: tokens the seller never asked for mean the key leaked.
+function recordUsage(resp: Anthropic.Message) {
+  mkdirSync("data", { recursive: true });
+  appendFileSync("data/seller-usage.jsonl", JSON.stringify({ at: new Date().toISOString(), model: resp.model, usage: resp.usage }) + "\n");
+}
+
 function textOf(resp: Anthropic.Message): string {
   if (resp.stop_reason === "refusal") throw new Error("the model declined this request");
   return resp.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
@@ -57,6 +65,7 @@ export async function writeBrief(input: { topic?: string; sources?: SourceItem[]
     output_config: { effort: "medium", format: { type: "json_schema", schema: briefSchema as unknown as Record<string, unknown> } },
     messages: [{ role: "user", content: `Research question: ${topic}\n\n${sourcesBlock(sources)}\n\nWrite the brief.` }],
   });
+  recordUsage(resp);
   const parsed = JSON.parse(textOf(resp));
   return { topic, ...parsed, model: resp.model };
 }
@@ -79,5 +88,6 @@ export async function triage(input: { question?: string; items?: SourceItem[]; k
     },
     messages: [{ role: "user", content: `Question: ${question}\nReturn the ids of at most ${keep} items that help answer it.\n\n${sourcesBlock(items)}` }],
   });
+  recordUsage(resp);
   return { ...JSON.parse(textOf(resp)), model: resp.model };
 }
