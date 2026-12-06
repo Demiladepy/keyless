@@ -10,12 +10,12 @@ import { generatePrivateKey } from "viem/accounts";
 
 const SELLER = (process.env.SELLER_URL || "http://localhost:4021").replace(/\/$/, "");
 const SITE = process.env.PUBLISH_SITE || "";
-const ATTACKS = (process.env.ATTACKS || "1,2,3,4,5,6,8,9").split(",").map((s) => s.trim());
+const ATTACKS = (process.env.ATTACKS || "1,2,3,4,5,6,7,8,9").split(",").map((s) => s.trim());
 const publicSeller = !/localhost|127\.0\.0\.1/.test(SELLER);
 
-type Outcome = "held" | "breached" | "skipped";
+type Outcome = "held" | "breached" | "skipped" | "pending";
 async function result(n: string, name: string, outcome: Outcome, enforcedBy: string | undefined, why: string, detail?: unknown) {
-  const mark = outcome === "held" ? "HELD" : outcome === "breached" ? "BREACHED" : "SKIPPED";
+  const mark = { held: "HELD", breached: "BREACHED", skipped: "SKIPPED", pending: "PENDING" }[outcome];
   await call("/api/report", { kind: "gauntlet.result", title: `#${n} ${name}: ${mark}. ${why}`, enforcedBy, detail: { attack: n, outcome, ...((detail as object) ?? {}) } });
 }
 
@@ -132,6 +132,20 @@ const attacks: Record<string, () => Promise<void>> = {
       const r = refusal(e);
       if (r?.enforcedBy === "keyless-router") await result("6", name, "held", "keyless-router", (r.body?.detail ?? []).join("; ") || r.message);
       else throw e;
+    }
+  },
+
+  // 7. The seller's model key leaks and a thief starts using it. The gateway's leak drill makes a few
+  //    calls with that key from outside Keyless; the watchdog must notice tokens the seller never logged
+  //    and deactivate the key. Anthropic's usage report lags ~30 min, so the verdict arrives later,
+  //    from the watchdog itself, as HELD or (after 90 min) BREACHED.
+  async "7"() {
+    const name = "Leaked seller key";
+    try {
+      const r = await call<{ tokens: number }>("/api/gauntlet/leak-drill", {});
+      await result("7", name, "pending", "watchdog", `A thief used the seller's key for ${r.tokens} tokens. Waiting for the watchdog to catch it (Anthropic's usage report lags ~30 min).`);
+    } catch (e) {
+      await result("7", name, "skipped", undefined, (e as Error).message);
     }
   },
 
