@@ -407,7 +407,7 @@ async function refresh() {
     const w = s.wallets?.[name], el = $(id), bal = $(".bal", el);
     if (w?.balances) { bal.className = "bal"; bal.textContent = usd(w.balances.USDC + w.balances.USDT); }
     else { bal.className = "bal unset"; bal.textContent = w?.error ? "Balance unreadable (RPC)" : name === "vault" ? "Set VAULT_WALLET_ADDRESS in .env" : "Set BUDGET_WALLET_PRIVATE_KEY in .env"; }
-    $(".where", el).innerHTML = w?.address ? `<a class="addr" href="${esc(w.explorer)}" target="_blank" rel="noopener">${esc(w.address.slice(0, 6))}…${esc(w.address.slice(-4))} ↗</a>` : "";
+    $(".where", el).innerHTML = w?.address ? `<div class="full"><span class="addr" style="word-break:break-all">${esc(w.address)}</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="copy" data-a="${esc(w.address)}" style="padding:5px 12px;font-size:12px">Copy address</button><a class="addr" href="${esc(w.explorer)}" target="_blank" rel="noopener" style="align-self:center">celoscan ↗</a></div>` : "";
     $(".spent", el).textContent = usd(s.spend?.[rail]);
   }
   const c = s.config;
@@ -456,6 +456,11 @@ $("#gauntlet").onclick = async () => {
   await fetch("/api/gauntlet/run", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
   refresh();
 };
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button.copy"); if (!b) return;
+  await navigator.clipboard.writeText(b.dataset.a).catch(() => {});
+  b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy address"), 1500);
+});
 $("#kill").onclick = async () => {
   const on = document.body.classList.contains("killed");
   await fetch(on ? "/api/revive" : "/api/kill", { method: "POST" });
