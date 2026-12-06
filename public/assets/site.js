@@ -61,9 +61,9 @@ const K = (() => {
       </div></nav>`;
     const foot = document.getElementById("foot");
     if (foot)
-      foot.outerHTML = `<footer class="foot"><div class="wrap">
+      foot.outerHTML = `<div class="band" aria-hidden="true"><i></i><i></i><i></i></div><footer class="foot"><div class="wrap">
         <div><a class="logo" href="/"><img src="/assets/logo.svg" alt=""><span>key<span class="less">less</span></span></a>
-          <p style="max-width:340px;margin-top:12px">Agents that pay for what the job needs, holding nothing worth stealing. Built for Celo's <em>Agents Open for Business</em>, Agent Vault track.</p></div>
+          <p style="max-width:340px;margin-top:14px">Agents that pay for what the job needs, holding nothing worth stealing. Built for Celo's <em>Agents Open for Business</em>, Agent Vault track.</p></div>
         <div class="cols">
           <div><h4>Product</h4><a href="/how">How it works</a><a href="/gauntlet">The Gauntlet</a><a href="/proof">Proof ledger</a><a href="/briefs">Published briefs</a></div>
           <div><h4>Operator</h4><a href="/app">Control room</a><a href="${REPO}#setup-on-your-machine-this-needs-mainnet-and-real-accounts" target="_blank" rel="noopener">Run it yourself</a><a href="/brand">Brand</a></div>
