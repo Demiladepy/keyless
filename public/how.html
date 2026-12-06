@@ -36,7 +36,7 @@ pre.code{background:#000;border-radius:var(--r-card);padding:20px 22px;overflow:
 
 <div class="wrap doc">
   <nav class="toc">
-    <a href="#arch">Architecture</a><a href="#rails">Two spending rails</a><a href="#job">A job, step by step</a><a href="#x402">One x402 payment</a><a href="#signin">Signing in without seeing</a><a href="#identity">Identity &amp; attribution</a><a href="#limits">Honest limits</a><a href="#run">Run it yourself</a>
+    <a href="#arch">Architecture</a><a href="#rails">Two spending rails</a><a href="#job">A job, step by step</a><a href="#x402">One x402 payment</a><a href="#signin">Signing in without seeing</a><a href="#identity">Identity &amp; attribution</a><a href="#human">A human behind the agent</a><a href="#watchdog">The key-leak watchdog</a><a href="#limits">Honest limits</a><a href="#run">Run it yourself</a>
   </nav>
   <div>
     <section id="arch">
@@ -96,12 +96,34 @@ pre.code{background:#000;border-radius:var(--r-card);padding:20px 22px;overflow:
       </ul>
     </section>
 
+    <section id="human">
+      <h2>A human behind the agent</h2>
+      <p>Keyless's agent is registered on <b>Self Agent ID</b>: its signing key is bound, onchain on Celo, to a passport proof made in the Self app. Nothing from the passport is disclosed, only that a real, unique human stands behind the key.</p>
+      <ul>
+        <li><b>Buying.</b> The gateway signs every request to a seller with that key, fresh for each attempt, so a seller can check who it is talking to before it quotes a price.</li>
+        <li><b>Selling.</b> With <code>SELF_AGENT_GATE=1</code> our seller serves only verified, human-backed agents. Anything else is refused <em>before</em> the 402, so an unverified bot is never even asked to pay. Every agent run by the same human shares one daily quota, so spinning up more bots buys nothing.</li>
+      </ul>
+      <div class="note"><p>Gauntlet #9 checks this: a bot with a perfectly valid signature, but no passport proof behind its key, tries to buy a brief.</p></div>
+    </section>
+
+    <section id="watchdog">
+      <h2>The key-leak watchdog</h2>
+      <p>The seller has to hold one key: its model provider's. If that key leaks, someone else can run up its bill. The watchdog makes a leak short-lived.</p>
+      <ol class="seq">
+        <li>The seller logs the token usage of <b>every</b> model call it makes.</li>
+        <li>Every minute, the gateway reads Anthropic's own usage report for that key, minute by minute, with an Admin API key. The admin key can switch keys off, but it can't call the model and it never sees the seller's key.</li>
+        <li>Tokens in the report that no logged call explains, beyond a small tolerance, mean someone else is using the key. The watchdog <b>deactivates the key</b> and raises an alert.</li>
+      </ol>
+      <div class="note"><p>Honest limit: Anthropic's usage report lags about 30 minutes, so a leak is caught about half an hour after it starts, not instantly. Gauntlet #7 measures exactly that: it leaks the key on purpose and records how long the watchdog took.</p></div>
+    </section>
+
     <section id="limits">
       <h2>Honest limits</h2>
       <ul>
         <li>The agent cannot read pages behind a login it signed in to. Vault blocks it on purpose.</li>
         <li>Buy-listed third-party sellers can't be paid from the Vault wallet; they go through the budget wallet.</li>
         <li>There's no public API for Vault's activity log or its "Stop every agent" switch, so those are shown on Vault's dashboard during the demo, next to Keyless's own kill switch.</li>
+        <li>The watchdog only catches what Anthropic's usage report shows, about 30 minutes late. After it fires, the seller needs a new key.</li>
         <li>Every figure on this site comes from the recorded event log. If nothing has run, the site says so.</li>
       </ul>
     </section>
