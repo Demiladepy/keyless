@@ -67,7 +67,7 @@ const K = (() => {
         <div class="cols">
           <div><h4>Product</h4><a href="/how">How it works</a><a href="/gauntlet">The Gauntlet</a><a href="/proof">Proof ledger</a><a href="/briefs">Published briefs</a></div>
           <div><h4>Operator</h4><a href="/app">Control room</a><a href="${REPO}#setup-on-your-machine-this-needs-mainnet-and-real-accounts" target="_blank" rel="noopener">Run it yourself</a><a href="/brand">Brand</a></div>
-          <div><h4>Built on</h4><a href="https://docs.celo.org" target="_blank" rel="noopener">Celo · x402</a><a href="https://agentvault.io" target="_blank" rel="noopener">Agent Vault</a><a href="https://eips.ethereum.org/EIPS/eip-8004" target="_blank" rel="noopener">ERC-8004</a></div>
+          <div><h4>Built on</h4><a href="https://docs.celo.org" target="_blank" rel="noopener">Celo · x402</a><a href="https://agentvault.io" target="_blank" rel="noopener">Agent Vault</a><a href="https://docs.self.xyz" target="_blank" rel="noopener">Self Agent ID</a><a href="https://eips.ethereum.org/EIPS/eip-8004" target="_blank" rel="noopener">ERC-8004</a></div>
         </div></div></footer>`;
   }
   document.addEventListener("DOMContentLoaded", chrome);
