@@ -360,7 +360,13 @@ function onEvent(e) {
   all.push(e);
   if (e.kind === "job.step" || e.kind === "job.done" || (e.kind === "error" && /^Job stopped/.test(e.title))) jobEvent(e);
   if (e.kind === "pay.ok" && job.cur >= 0 && job.st[job.cur].s === "active") { job.st[job.cur].cost += Number(e.amountUsd || 0); renderJob(); }
-  if (e.kind === "gauntlet.start") { for (const k in g) delete g[k]; ATTACKS.forEach(([n]) => (g[n] = { outcome: "running" })); renderGauntlet(); }
+  if (e.kind === "gauntlet.start") {
+    for (const k in g) delete g[k];
+    // Only the attacks in this run show as running; the title lists them ("attacks 1, 2, 8").
+    const picked = (e.title.match(/attacks ([\d, ]+)/)?.[1] ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    ATTACKS.forEach(([n]) => { if (!picked.length || picked.includes(n)) g[n] = { outcome: "running" }; });
+    renderGauntlet();
+  }
   if (e.kind === "gauntlet.result") {
     const n = String(e.detail?.attack);
     g[n] = { outcome: e.detail?.outcome, by: e.enforcedBy, why: e.title.replace(/^#\d+ [^:]+: \w+\.\s*/, "") };
