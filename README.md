@@ -6,6 +6,19 @@ Keyless is a research agent. You give it a question. It buys X posts on Buy and 
 
 Built for Celo *Agents Open for Business*, Agent Vault (Self) track.
 
+**▶ [Watch the 64-second demo](docs/keyless-demo.mp4)** · **[Live site](https://timely-peony-3becc9.netlify.app/)** · [Submission pack](docs/SUBMISSION.md)
+
+![The Keyless control room](docs/screenshots/control-room.png)
+
+### Status, honestly
+
+| | |
+|---|---|
+| **Ran and held** | Gauntlet #8: the kill switch refused every payment and browser call. The seller's Self Agent ID gate refused an agent with no human-backed ID before quoting a price (`401 … "enforcedBy":"self-agent-id"`). Both are in the demo video. |
+| **Built, first mainnet run pending** | The paid job (Buy through the Vault wallet, x402 through Celo's facilitator, publish on write.as), ERC-8004 registration, Gauntlet #1–#7 and #9 against live Agent Vault, the watchdog's revoke loop. |
+
+Every number on the site and in the control room comes from the event log; with nothing run, they say so.
+
 ## The job
 
 1. **Buy posts.** `POST gateway.usebuy.ai/v1/social/x/posts/search` is paid from the **Agent Vault wallet**. The agent card's limits apply before any payment.

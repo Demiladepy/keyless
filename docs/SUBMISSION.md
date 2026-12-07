@@ -63,7 +63,7 @@ Friends who try it pay from **their own** wallets with **their own** funds (we n
 
 ## 5. X post (draft, under 280 characters)
 
-> Keyless: an agent that does real research jobs and pays for data and compute over x402 on Celo, signing in through Agent Vault. It never sees the card or password. Then we attack it live. 7 attacks, each stopped.
+> Keyless: an agent that pays for data and compute over x402 on Celo and signs in through Agent Vault, without ever holding a password, card or key. Nine attacks assume the hijack already worked; the demo shows the kill switch and the Self Agent ID gate holding.
 >
 > @selfxyz @Celo
 > [demo clip] [repo link]
