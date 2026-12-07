@@ -4,6 +4,23 @@ Everything needed to submit, in order. Items in `[brackets]` are filled in from 
 
 Deadline: **Mon 7 Dec, 09:00 GMT (10:00 Lagos)**. Target: 08:00 Lagos.
 
+## 0. Status at submission
+
+Submitted as **built, first paid mainnet run pending**. Nothing below is estimated: an empty `[bracket]` means it has not run yet.
+
+| | |
+|---|---|
+| **Verified** | `npm run typecheck` is clean. `npm run doctor` reaches Celo mainnet (chain 42220 via forno) and confirms `api.x402.celo.org` lists `eip155:42220`. The kill switch (Gauntlet #8) and the Self Agent ID gate refusing an unverified agent before quoting are in the demo video. |
+| **Ready, not yet run** | Budget wallet, seller wallet and the Gauntlet #6 rogue payee exist (addresses below). ERC-8004 registration, the paid job, the write.as post and Gauntlet #1–#7 and #9 are waiting on wallet funding and the Agent Vault and x402 API keys. |
+| **To finish it** | Fund the budget wallet with about $1.20 USDC on Celo from the Agent Vault dashboard. Fill `SELF_AGENT_PAY_API_KEY`, `X402_API_KEY`, `VAULT_WALLET_ADDRESS` and `ANTHROPIC_API_KEY` in `.env`. Then run `npm run doctor`, register both identities (`PAY_GAS_IN_USDC=1`), start the seller (cloudflared) and the gateway, and run a job and the Gauntlet. Finally run `npm run usage`. |
+
+Known values:
+- Attribution code (from `REPO_SLUG=Demiladepy/keyless`): `celo_e000d119ef9d`
+- Budget wallet (agent identity owner): `0xA9CDD4f0F3eDaA574a139945746125f32F0A0B9e`
+- Seller PayTo (register this on Loops): `0x13D57f357356B0b1D0eb77f7f46Ae98022b8dD4f`
+- Gauntlet #6 rogue payee (never funded): `0x4e7FcBf33dad6bD4026035079F85160eAd879280`
+- Usage log: [docs/USAGE.md](USAGE.md), regenerated from `data/events.jsonl` (empty until the first run)
+
 ## 1. Track requirements → evidence
 
 | # | Requirement | How Keyless meets it | Evidence to collect |
@@ -16,9 +33,9 @@ Deadline: **Mon 7 Dec, 09:00 GMT (10:00 Lagos)**. Target: 08:00 Lagos.
 | 6 | X post tagging @selfxyz and @Celo | Draft below | Post URL `[url]` |
 
 Also required for every track:
-- [ ] Public repo: https://github.com/Demiladepy/keyless
+- [x] Public repo: https://github.com/Demiladepy/keyless
 - [ ] Attribution tag on every counted non-x402 transaction (`npm run check-tags -- <hash>`)
-- [ ] Seller PayTo address registered on Loops: `[SELLER_PAYTO]`
+- [ ] Seller PayTo address registered on Loops: `0x13D57f357356B0b1D0eb77f7f46Ae98022b8dD4f`
 
 ## 2. Submission text (draft)
 
